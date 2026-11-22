@@ -22,7 +22,7 @@ def _evento(grupo, evento, datos):
 
 
 def _datos(taller):
-    return {"id": taller.pk, "titulo": taller.titulo, "emoji": taller.emoji, "url": f"/panel/talleres/{taller.slug}/",
+    return {"id": taller.pk, "titulo": taller.titulo, "icono": str(taller.icono), "url": f"/panel/talleres/{taller.slug}/",
             "fecha": timezone.localtime(taller.inicio).strftime("%d/%m %I:%M %p").lower()}
 
 
@@ -104,8 +104,8 @@ def anunciar(taller, autor):
     conv = Conversacion.comunidad()
     f = timezone.localtime(taller.inicio)
     hora = f.strftime("%I:%M %p").lstrip("0").lower()
-    texto = (f"📣 Nuevo taller: «{taller.titulo}» {taller.emoji}\n"
-             f"🗓️ {f:%d/%m/%Y}, {hora} · {taller.get_modalidad_display()}\n"
+    texto = (f"Nuevo taller: «{taller.titulo}»\n"
+             f"{f:%d/%m/%Y}, {hora} · {taller.get_modalidad_display()}\n"
              f"¡Inscríbete en la sección Talleres! Cupos: {taller.cupo}")
     msj = Mensaje.objects.create(conversacion=conv, autor=autor, texto=texto)
     difundir(conv, {"type": "chat.mensaje", "mensaje": msj.como_dict(), "titulo": conv.nombre})

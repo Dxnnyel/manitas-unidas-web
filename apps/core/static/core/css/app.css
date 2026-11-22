@@ -690,3 +690,27 @@
 .indicadores dd { margin: .15rem 0 0; font-family: var(--fuente-titulo); font-size: 1.45rem; font-weight: 700; }
 .indicadores dd small { display: block; font-family: var(--fuente); font-size: .76rem; font-weight: 500; color: var(--gris); }
 @media (max-width: 560px) { .indicadores { grid-template-columns: 1fr; } .embudo li { grid-template-columns: 110px 1fr 30px; } }
+
+/* ---------- Iconos de línea en el panel ---------- */
+.vacio span { color: var(--naranja); }
+.vacio .ico { width: 1.15em; height: 1.15em; }
+.auth__icono, .error-pagina span { color: var(--naranja); }
+.aviso__icono { color: var(--naranja); display: grid; place-items: center; }
+.llamada__icono, .pendiente__emoji, .historial-video__emoji { color: var(--naranja-osc); }
+.llamada__icono .ico, .pendiente__emoji .ico { width: .9em; height: .9em; }
+.espera__ondas b { color: #fff; }
+.espera__ondas b .ico { width: 1.1em; height: 1.1em; }
+.avatar--comunidad, .avatar--grupo { color: #fff; }
+.avatar--comunidad .ico, .avatar--grupo .ico { width: 1.05em; height: 1.05em; }
+.subir__vista { color: #B9AC9C; }
+.medalla .ico { width: .9em; height: .9em; }
+.medalla--ganada { color: var(--naranja); }
+.inscrito-ok span { color: var(--verde); display: grid; place-items: center; }
+.inscrito-ok--espera span { color: var(--naranja); }
+.cargando span { color: var(--naranja); font-size: 2.6rem; }
+.cargando--error span { color: #C2410C; }
+.pronto-grande__emoji { color: var(--naranja); }
+.burbuja__borrar .ico { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+.burbuja__retirado { font-style: italic; opacity: .75; display: flex; align-items: center; gap: .3em; }
+.lista-asistencia__hora .ico { width: 1.1em; height: 1.1em; }
+.finanzas-menu a .ico, .pestanas a .ico { width: 1.1em; height: 1.1em; margin-right: .2em; vertical-align: -.2em; }

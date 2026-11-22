@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.emprendimientos.models import reducir_imagen
+from apps.core.templatetags.iconos import svg_icono
 
 MIN_ANTES_CHECKIN = 30    # el registro de asistencia por QR abre 30 min antes
 MIN_DESPUES_CHECKIN = 60  # y cierra 60 min después de terminar
@@ -28,7 +29,8 @@ class Taller(models.Model):
         FERIAS = "ferias", "Ferias y redes de apoyo"
         OTRO = "otro", "Otro"
 
-    EMOJI = {"idea": "🌱", "finanzas": "💰", "liderazgo": "💛", "marketing": "📣", "sostenible": "🍃", "ferias": "🎪", "otro": "✨"}
+    ICONO = {"idea": "lightbulb", "finanzas": "wallet", "liderazgo": "heart-handshake", "marketing": "megaphone",
+             "sostenible": "leaf", "ferias": "store", "otro": "book-open"}
 
     class Modalidad(models.TextChoices):
         PRESENCIAL = "presencial", "Presencial"
@@ -77,8 +79,8 @@ class Taller(models.Model):
         return reverse("talleres:publico_detalle", args=[self.slug])
 
     @property
-    def emoji(self):
-        return self.EMOJI.get(self.tema, "✨")
+    def icono(self):
+        return svg_icono(self.ICONO.get(self.tema, "book-open"))
 
     @property
     def fin(self):

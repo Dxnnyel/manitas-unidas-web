@@ -49,7 +49,7 @@ class Command(BaseCommand):
                             z.write(f, f"{nombre}/{f.relative_to(base)}")
                             n += 1
         self.stdout.write(self.style.SUCCESS(f"Respaldo creado: {archivo} ({archivo.stat().st_size / 1024:.0f} KB, {n} archivos)"))
-        self.stdout.write("⚠️  Guarda una copia FUERA del servidor (Google Drive, disco externo). Contiene datos personales: protégela.")
+        self.stdout.write("IMPORTANTE: guarda una copia FUERA del servidor (Google Drive, disco externo). Contiene datos personales: protégela.")
 
         if o["conservar"]:
             viejos = sorted(destino.glob("fmu_*.zip"))[:-o["conservar"]]

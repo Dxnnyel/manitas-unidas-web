@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from apps.core.templatetags.iconos import svg_icono
 
 MINUTOS_EXPIRA = 30  # una solicitud sin atender se vence a los 30 minutos
 
@@ -25,8 +26,8 @@ class SolicitudVideollamada(models.Model):
         PERSONAL = "personal", "Necesito hablar con alguien"
         OTRO = "otro", "Otro tema"
 
-    EMOJI = {"finanzas": "💰", "ventas": "🛒", "marketing": "📣", "formalizacion": "📄",
-             "producto": "📦", "tecnologia": "💻", "personal": "🤝", "otro": "💬"}
+    ICONO = {"finanzas": "wallet", "ventas": "shopping-cart", "marketing": "megaphone", "formalizacion": "file-text",
+             "producto": "package", "tecnologia": "laptop", "personal": "heart-handshake", "otro": "message-circle"}
 
     class Estado(models.TextChoices):
         PENDIENTE = "pendiente", "Esperando a un mentor"
@@ -59,8 +60,8 @@ class SolicitudVideollamada(models.Model):
         return f"{self.emprendedor} · {self.get_motivo_display()} ({self.get_estado_display()})"
 
     @property
-    def emoji(self):
-        return self.EMOJI.get(self.motivo, "💬")
+    def icono(self):
+        return svg_icono(self.ICONO.get(self.motivo, "message-circle"))
 
     @property
     def activa(self):
@@ -82,7 +83,7 @@ class SolicitudVideollamada(models.Model):
         emp = e.emprendimientos.first()
         return {
             "id": self.pk, "estado": self.estado, "estado_txt": self.get_estado_display(),
-            "motivo": self.get_motivo_display(), "emoji": self.emoji, "descripcion": self.descripcion,
+            "motivo": self.get_motivo_display(), "icono": str(self.icono), "descripcion": self.descripcion,
             "emprendedor": e.get_full_name() or e.email, "iniciales": e.iniciales, "foto": e.foto.url if e.foto else "",
             "emprendimiento": emp.nombre if emp else "",
             "atendida_por": str(self.atendida_por) if self.atendida_por else "",

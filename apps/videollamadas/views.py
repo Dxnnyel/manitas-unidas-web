@@ -149,7 +149,7 @@ def calificar(request, pk):
         sol.calificacion = form.cleaned_data["calificacion"]
         sol.comentario = form.cleaned_data["comentario"]
         sol.save(update_fields=["calificacion", "comentario"])
-        messages.success(request, "¡Gracias por tu opinión! Nos ayuda a mejorar. 💛")
+        messages.success(request, "¡Gracias por tu opinión! Nos ayuda a mejorar.")
     return redirect("videollamadas:inicio")
 
 

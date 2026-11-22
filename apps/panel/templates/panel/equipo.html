@@ -29,7 +29,7 @@
         <td class="derecha"><a href="{% url 'panel:miembro_editar' m.pk %}" class="enlace">Editar</a></td>
       </tr>
     {% empty %}
-      <tr><td colspan="5"><div class="vacio"><span>🔎</span><p>No encontramos personas con ese filtro.</p></div></td></tr>
+      <tr><td colspan="5"><div class="vacio"><span>{% icono "search" %}</span><p>No encontramos personas con ese filtro.</p></div></td></tr>
     {% endfor %}
     </tbody>
   </table>

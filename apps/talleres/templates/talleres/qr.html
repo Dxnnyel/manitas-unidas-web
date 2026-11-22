@@ -3,12 +3,12 @@
 {% block title %}Asistencia · {{ t.titulo }}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/app.css' %}">{% endblock %}
 {% block body_class %}pagina-qr{% endblock %}
-{% block scripts %}<script src="{% static 'core/js/app.js' %}" defer></script><script src="{% static 'talleres/talleres.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'core/js/iconos.js' %}" defer></script><script src="{% static 'core/js/app.js' %}" defer></script><script src="{% static 'talleres/talleres.js' %}" defer></script>{% endblock %}
 {% block content %}
 <main class="qr-pantalla" id="pantallaQR" data-taller="{{ t.pk }}">
   <section class="qr-pantalla__izq">
     <img src="{% static 'core/img/logo.jpg' %}" alt="Fundación Manitas Unidas" class="qr-pantalla__logo">
-    <p class="sobretitulo">{{ t.emoji }} {{ t.get_tema_display }}</p>
+    <p class="sobretitulo">{{ t.icono }} {{ t.get_tema_display }}</p>
     <h1>{{ t.titulo }}</h1>
     <ol class="qr-pasos">
       <li><span>1</span>Abre la cámara de tu celular</li>

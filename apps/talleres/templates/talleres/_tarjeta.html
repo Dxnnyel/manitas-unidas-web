@@ -6,13 +6,13 @@
   </div>
   <div class="taller-tarjeta__cuerpo">
     <div class="chips">
-      <span class="chip chip--tema-{{ t.tema }}">{{ t.emoji }} {{ t.get_tema_display }}</span>
-      <span class="chip">{% if t.modalidad == "virtual" %}💻{% elif t.modalidad == "mixta" %}🏠💻{% else %}🏠{% endif %} {{ t.get_modalidad_display }}</span>
+      <span class="chip chip--tema-{{ t.tema }}">{{ t.icono }} {{ t.get_tema_display }}</span>
+      <span class="chip">{% if t.modalidad == "virtual" %}{% icono "laptop" %}{% elif t.modalidad == "mixta" %}{% icono "layers" %}{% else %}{% icono "map-pin" %}{% endif %} {{ t.get_modalidad_display }}</span>
       {% if t.estado == "en_curso" %}<span class="chip chip--vivo">● En curso</span>{% endif %}
       {% if not t.publicado %}<span class="chip chip--descartada">Borrador</span>{% endif %}
     </div>
     <h3>{{ t.titulo }}</h3>
-    <p class="taller-tarjeta__meta">🕒 {{ t.inicio|time:"g:i A"|lower }} · {{ t.duracion_min }} min{% if t.facilitador %} · con {{ t.facilitador.first_name }}{% endif %}</p>
+    <p class="taller-tarjeta__meta">{% icono "clock" %} {{ t.inicio|time:"g:i A"|lower }} · {{ t.duracion_min }} min{% if t.facilitador %} · con {{ t.facilitador.first_name }}{% endif %}</p>
     {% with libres=t.cupo|add:0 %}
     <div class="cupo">
       <div class="cupo__barra"><span style="width:{% widthratio t.n_inscritos t.cupo 100 %}%"></span></div>

@@ -16,7 +16,7 @@
       {% if talleres %}
       <div class="talleres-lista talleres-lista--publica">{% for t in talleres %}{% include "talleres/_tarjeta.html" with publico=True %}{% endfor %}</div>
       {% else %}
-      <div class="vacio vacio--grande"><span>📅</span><p>Pronto publicaremos nuevos talleres. Crea tu cuenta y te avisamos.</p></div>
+      <div class="vacio vacio--grande"><span>{% icono "calendar" %}</span><p>Pronto publicaremos nuevos talleres. Crea tu cuenta y te avisamos.</p></div>
       {% endif %}
       <div class="vitrina-cta revelar">
         <div><h2>¿Quieres participar?</h2><p>Crea tu cuenta gratis y reserva tu cupo en segundos.</p></div>

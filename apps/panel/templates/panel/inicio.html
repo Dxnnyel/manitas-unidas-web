@@ -1,6 +1,6 @@
 {% extends "panel/base_app.html" %}
 {% block titulo %}Inicio{% endblock %}
-{% block encabezado %}<h1>Hola, {{ request.user.first_name|default:"bienvenido(a)" }} 👋</h1><p>{% now "l j \d\e F" %}</p>{% endblock %}
+{% block encabezado %}<h1>Hola, {{ request.user.first_name|default:"bienvenido(a)" }}</h1><p>{% now "l j \d\e F" %}</p>{% endblock %}
 {% block app %}
 {% with u=request.user %}
 
@@ -40,11 +40,11 @@
   <section class="tarjeta tarjeta--mi-emp">
     {% if mi_emprendimiento %}
     <div class="tarjeta__cabeza"><h3>Tu emprendimiento</h3><a href="{% url 'emprendimientos:detalle' mi_emprendimiento.pk %}" class="enlace">Gestionar →</a></div>
-    <div class="persona"><div class="emp-tarjeta__logo emp-tarjeta__logo--mini emp-cat--{{ mi_emprendimiento.categoria }}">{% if mi_emprendimiento.logo %}<img src="{{ mi_emprendimiento.logo.url }}" alt="">{% else %}{{ mi_emprendimiento.emoji }}{% endif %}</div>
+    <div class="persona"><div class="emp-tarjeta__logo emp-tarjeta__logo--mini emp-cat--{{ mi_emprendimiento.categoria }}">{% if mi_emprendimiento.logo %}<img src="{{ mi_emprendimiento.logo.url }}" alt="">{% else %}{{ mi_emprendimiento.icono }}{% endif %}</div>
       <div><b>{{ mi_emprendimiento.nombre }}</b><small>{{ mi_emprendimiento.n }} producto{{ mi_emprendimiento.n|pluralize }} · {% if mi_emprendimiento.publicado %}visible en la vitrina{% else %}oculto{% endif %}</small></div></div>
     <a href="{% url 'emprendimientos:producto_crear' mi_emprendimiento.pk %}" class="boton boton--naranja boton--chico" style="margin-top:1rem">+ Agregar producto</a>
     {% else %}
-    <h3>Muestra tu emprendimiento 🚀</h3>
+    <h3>Muestra tu emprendimiento</h3>
     <p class="tenue">Regístralo con fotos y productos para aparecer en la vitrina pública de la fundación.</p>
     <a href="{% url 'emprendimientos:crear' %}" class="boton boton--naranja boton--chico">Registrar mi emprendimiento</a>
     {% endif %}
@@ -77,7 +77,7 @@
       {% endfor %}
     </ul>
     {% else %}
-    <div class="vacio"><span>📭</span><p>Aún no hay preinscripciones. Cuando alguien llene el formulario de la página aparecerá aquí.</p></div>
+    <div class="vacio"><span>{% icono "inbox" %}</span><p>Aún no hay preinscripciones. Cuando alguien llene el formulario de la página aparecerá aquí.</p></div>
     {% endif %}
   </section>
   {% endif %}
@@ -90,12 +90,12 @@
       <li>
         {% if m.foto %}<img src="{{ m.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--verde">{{ m.iniciales }}</span>{% endif %}
         <div><b>{{ m }}</b><small>{{ m.get_rol_display }}</small></div>
-        {% if m != u %}<a href="{% url 'chat:con_usuario' m.pk %}" class="enlace" title="Enviar mensaje">💬</a>{% endif %}
+        {% if m != u %}<a href="{% url 'chat:con_usuario' m.pk %}" class="enlace" title="Enviar mensaje">{% icono "message-circle" %}</a>{% endif %}
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <div class="vacio"><span>🌙</span><p>En este momento nadie del equipo está disponible.{% if u.es_equipo %} Activa tu estado arriba para atender videollamadas.{% endif %}</p></div>
+    <div class="vacio"><span>{% icono "moon" %}</span><p>En este momento nadie del equipo está disponible.{% if u.es_equipo %} Activa tu estado arriba para atender videollamadas.{% endif %}</p></div>
     {% endif %}
   </section>
 

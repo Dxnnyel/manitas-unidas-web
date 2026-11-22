@@ -76,7 +76,7 @@
     <ul class="barras-h">
       {% for c in cat_ing %}<li title="{{ c.nombre }}: {{ c.t|cop }} ({{ c.pct|floatformat:1 }}%)"><span class="barras-h__nombre">{{ c.nombre }}</span><span class="barras-h__pista"><span class="barras-h__barra barras-h__barra--ingreso" style="width:{{ c.pct|stringformat:".2f" }}%"></span></span><span class="barras-h__valor">{{ c.t|cop }} <small>{{ c.pct|floatformat:0 }}%</small></span></li>{% endfor %}
     </ul>
-    {% else %}<div class="vacio"><span>🌱</span><p>Aún no hay ingresos este año.</p></div>{% endif %}
+    {% else %}<div class="vacio"><span>{% icono "sprout" %}</span><p>Aún no hay ingresos este año.</p></div>{% endif %}
   </section>
   <section class="tarjeta">
     <h3>¿En qué se invierten? <small class="tenue">· {{ anio_actual }}</small></h3>
@@ -84,7 +84,7 @@
     <ul class="barras-h">
       {% for c in cat_egr %}<li title="{{ c.nombre }}: {{ c.t|cop }} ({{ c.pct|floatformat:1 }}%)"><span class="barras-h__nombre">{{ c.nombre }}</span><span class="barras-h__pista"><span class="barras-h__barra barras-h__barra--egreso" style="width:{{ c.pct|stringformat:".2f" }}%"></span></span><span class="barras-h__valor">{{ c.t|cop }} <small>{{ c.pct|floatformat:0 }}%</small></span></li>{% endfor %}
     </ul>
-    {% else %}<div class="vacio"><span>🧾</span><p>Aún no hay egresos este año.</p></div>{% endif %}
+    {% else %}<div class="vacio"><span>{% icono "receipt" %}</span><p>Aún no hay egresos este año.</p></div>{% endif %}
   </section>
 
   <section class="tarjeta">
@@ -98,9 +98,9 @@
     <h3>Reportes</h3>
     <p class="tenue">Descarga el informe para la junta directiva, la asamblea o los aliados.</p>
     <div class="reportes">
-      <div class="reporte"><b>Este mes</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=mes">📄 PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=mes">📗 Excel</a></div>
-      <div class="reporte"><b>Este año</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=anio">📄 PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=anio">📗 Excel</a></div>
-      <div class="reporte"><b>Todo</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=todo">📄 PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=todo">📗 Excel</a></div>
+      <div class="reporte"><b>Este mes</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=mes">{% icono "file-down" %} PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=mes">{% icono "file-spreadsheet" %} Excel</a></div>
+      <div class="reporte"><b>Este año</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=anio">{% icono "file-down" %} PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=anio">{% icono "file-spreadsheet" %} Excel</a></div>
+      <div class="reporte"><b>Todo</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=todo">{% icono "file-down" %} PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=todo">{% icono "file-spreadsheet" %} Excel</a></div>
     </div>
   </section>
 </div>

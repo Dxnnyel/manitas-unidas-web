@@ -16,7 +16,7 @@
       <button type="button" class="boton boton--naranja boton--chico" id="btnNuevo" title="Nuevo mensaje">+ Nuevo</button>
     </div>
     {% if request.user.es_director or request.user.rol == "mentor" %}
-    <a href="{% url 'chat:grupo_crear' %}" class="chat__crear-grupo">👥 Crear grupo (ej. para un taller)</a>
+    <a href="{% url 'chat:grupo_crear' %}" class="chat__crear-grupo">{% icono "users" %} Crear grupo (ej. para un taller)</a>
     {% endif %}
     <nav class="chat__convs" id="listaConv" aria-label="Conversaciones">
       {% include "chat/_lista.html" with activa=conv.pk %}
@@ -26,8 +26,8 @@
   <section class="chat__sala">
     <header class="chat__cabeza">
       <a href="{% url 'chat:inicio' %}" class="chat__volver" id="volverLista" aria-label="Volver a conversaciones">←</a>
-      {% if conv.tipo == "comunidad" %}<span class="avatar avatar--comunidad">🌻</span>
-      {% elif conv.tipo == "grupo" %}<span class="avatar avatar--grupo">👥</span>
+      {% if conv.tipo == "comunidad" %}<span class="avatar avatar--comunidad">{% icono "flower-2" %}</span>
+      {% elif conv.tipo == "grupo" %}<span class="avatar avatar--grupo">{% icono "users" %}</span>
       {% elif otro.foto %}<img src="{{ otro.foto.url }}" alt="" class="avatar avatar--foto">
       {% else %}<span class="avatar avatar--{% if otro.es_equipo %}verde{% else %}naranja{% endif %}">{{ otro.iniciales }}</span>{% endif %}
       <div class="chat__cabeza-texto">
@@ -42,7 +42,7 @@
       <div id="listaMensajes"></div>
       {% if not mensajes_json %}
       <div class="chat__vacio" id="chatVacio">
-        <span>💬</span>
+        <span>{% icono "message-circle" %}</span>
         <p>{% if conv.tipo == "comunidad" %}¡Saluda a la comunidad! Preséntate y cuéntanos sobre tu emprendimiento.{% else %}Escribe el primer mensaje.{% endif %}</p>
       </div>
       {% endif %}

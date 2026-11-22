@@ -7,6 +7,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
 from PIL import Image, ImageOps
+from apps.core.templatetags.iconos import svg_icono
 
 
 def reducir_imagen(campo, max_lado=1200):
@@ -33,8 +34,8 @@ class Emprendimiento(models.Model):
         TECNOLOGIA = "tecnologia", "Tecnología"
         OTRO = "otro", "Otro"
 
-    EMOJI = {"gastronomia": "🍲", "confeccion": "🧵", "belleza": "💅", "artesanias": "🧺",
-             "agro": "🌱", "servicios": "🛠️", "tecnologia": "💻", "otro": "✨"}
+    ICONO = {"gastronomia": "utensils", "confeccion": "shirt", "belleza": "scissors", "artesanias": "palette",
+             "agro": "sprout", "servicios": "wrench", "tecnologia": "laptop", "otro": "store"}
 
     class Etapa(models.TextChoices):
         IDEA = "idea", "Idea"
@@ -86,8 +87,8 @@ class Emprendimiento(models.Model):
         return reverse("emprendimientos:vitrina_detalle", args=[self.slug])
 
     @property
-    def emoji(self):
-        return self.EMOJI.get(self.categoria, "✨")
+    def icono(self):
+        return svg_icono(self.ICONO.get(self.categoria, "store"))
 
     @property
     def whatsapp_internacional(self):

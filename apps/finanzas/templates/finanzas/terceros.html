@@ -21,7 +21,7 @@
         <td class="derecha monto--ingreso">{% if t.aportado %}{{ t.aportado|cop }}{% else %}—{% endif %}</td>
         <td class="derecha">{% if t.pagado %}{{ t.pagado|cop }}{% else %}—{% endif %}</td>
       </tr>
-    {% empty %}<tr><td colspan="6"><div class="vacio"><span>🤝</span><p>Aún no hay terceros registrados.</p></div></td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="6"><div class="vacio"><span>{% icono "handshake" %}</span><p>Aún no hay terceros registrados.</p></div></td></tr>{% endfor %}
     </tbody>
   </table>
 </div>

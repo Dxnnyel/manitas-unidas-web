@@ -39,7 +39,7 @@
     </div>
   </article>
 {% empty %}
-  <div class="tarjeta"><div class="vacio"><span>📭</span><p>No hay preinscripciones{% if estado %} en este estado{% endif %}.</p></div></div>
+  <div class="tarjeta"><div class="vacio"><span>{% icono "inbox" %}</span><p>No hay preinscripciones{% if estado %} en este estado{% endif %}.</p></div></div>
 {% endfor %}
 </div>
 {% include "panel/_paginacion.html" %}

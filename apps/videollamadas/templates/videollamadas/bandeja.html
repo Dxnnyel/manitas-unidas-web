@@ -6,7 +6,7 @@
 <div id="bandejaVideo">
   {% if not request.user.disponible %}
   <div class="alerta alerta--warning aviso-disponible">
-    <span>🌙 Estás como <b>no disponible</b>: no te sonarán las solicitudes en otras pantallas. Puedes atender desde aquí igual.</span>
+    <span>{% icono "moon" %} Estás como <b>no disponible</b>: no te sonarán las solicitudes en otras pantallas. Puedes atender desde aquí igual.</span>
     <form method="post" action="{% url 'cuentas:disponibilidad' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="boton boton--naranja boton--chico">Ponerme disponible</button></form>
   </div>
   {% endif %}
@@ -24,18 +24,18 @@
       <div id="listaPendientes" class="pendientes">
         {% for p in pendientes %}
         <article class="pendiente" data-id="{{ p.pk }}">
-          <span class="pendiente__emoji">{{ p.emoji }}</span>
+          <span class="pendiente__emoji">{{ p.icono }}</span>
           <div class="pendiente__texto">
             <b>{{ p.emprendedor }}</b>
             <small>{{ p.get_motivo_display }}{% with e=p.emprendedor.emprendimientos.first %}{% if e %} · {{ e.nombre }}{% endif %}{% endwith %}</small>
             {% if p.descripcion %}<p>“{{ p.descripcion }}”</p>{% endif %}
             <small class="pendiente__estado" data-creada="{{ p.creada.isoformat }}"></small>
           </div>
-          <button type="button" class="boton boton--naranja boton--chico">📹 Atender</button>
+          <button type="button" class="boton boton--naranja boton--chico">{% icono "video" %} Atender</button>
         </article>
         {% endfor %}
       </div>
-      <div class="vacio" id="pendientesVacio" {% if pendientes %}hidden{% endif %}><span>☕</span><p>No hay solicitudes en espera. Cuando alguien pida ayuda aparecerá aquí al instante.</p></div>
+      <div class="vacio" id="pendientesVacio" {% if pendientes %}hidden{% endif %}><span>{% icono "coffee" %}</span><p>No hay solicitudes en espera. Cuando alguien pida ayuda aparecerá aquí al instante.</p></div>
     </section>
 
     <aside class="tarjeta">
@@ -58,15 +58,15 @@
       {% for h in historial %}
         <tr>
           <td><b>{{ h.emprendedor }}</b></td>
-          <td>{{ h.emoji }} {{ h.get_motivo_display }}</td>
+          <td>{{ h.icono }} {{ h.get_motivo_display }}</td>
           <td>{{ h.atendida_por|default:"—" }}</td>
           <td>{{ h.creada|date:"j M, g:i A" }}</td>
           <td>{% if h.duracion_min %}{{ h.duracion_min }} min{% else %}—{% endif %}</td>
-          <td>{% if h.calificacion %}<span class="estrellas-fijas">{% for i in "12345" %}<i class="{% if forloop.counter <= h.calificacion %}activa{% endif %}">★</i>{% endfor %}</span>{% if h.comentario %}<small class="tenue" title="{{ h.comentario }}"> 💬</small>{% endif %}{% else %}—{% endif %}</td>
+          <td>{% if h.calificacion %}<span class="estrellas-fijas">{% for i in "12345" %}<i class="{% if forloop.counter <= h.calificacion %}activa{% endif %}">★</i>{% endfor %}</span>{% if h.comentario %}<small class="tenue" title="{{ h.comentario }}"> {% icono "message-circle" %}</small>{% endif %}{% else %}—{% endif %}</td>
           <td><span class="chip chip--video-{{ h.estado }}">{{ h.get_estado_display }}</span></td>
         </tr>
       {% empty %}
-        <tr><td colspan="7"><div class="vacio"><span>📹</span><p>Aún no hay historial de videollamadas.</p></div></td></tr>
+        <tr><td colspan="7"><div class="vacio"><span>{% icono "video" %}</span><p>Aún no hay historial de videollamadas.</p></div></td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -77,7 +77,7 @@
   <article class="pendiente">
     <span class="pendiente__emoji" data-emoji></span>
     <div class="pendiente__texto"><b data-nombre></b><small data-motivo></small><p data-desc></p><small class="pendiente__estado" data-creada></small></div>
-    <button type="button" class="boton boton--naranja boton--chico">📹 Atender</button>
+    <button type="button" class="boton boton--naranja boton--chico">{% icono "video" %} Atender</button>
   </article>
 </template>
 {% endblock %}

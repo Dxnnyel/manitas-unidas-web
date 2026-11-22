@@ -37,12 +37,12 @@
     <div class="subir-imagenes">
       <label class="subir subir--logo">
         <input type="file" name="logo" accept="image/*" class="oculto" data-vista="vista-logo">
-        <span class="subir__vista" id="vista-logo">{% if emp.logo %}<img src="{{ emp.logo.url }}" alt="">{% else %}📷{% endif %}</span>
+        <span class="subir__vista" id="vista-logo">{% if emp.logo %}<img src="{{ emp.logo.url }}" alt="">{% else %}{% icono "camera" %}{% endif %}</span>
         <b>Logo</b><small>Cuadrado, máx. 5 MB</small>
       </label>
       <label class="subir subir--portada">
         <input type="file" name="portada" accept="image/*" class="oculto" data-vista="vista-portada">
-        <span class="subir__vista" id="vista-portada">{% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}🖼️{% endif %}</span>
+        <span class="subir__vista" id="vista-portada">{% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}{% icono "image" %}{% endif %}</span>
         <b>Foto de portada</b><small>Horizontal: tus productos o tu local</small>
       </label>
     </div>
@@ -64,7 +64,7 @@
   </div>
 
   <aside class="tarjeta tarjeta--ayuda consejos">
-    <h3>💡 Consejos para destacar</h3>
+    <h3>{% icono "lightbulb" %} Consejos para destacar</h3>
     <ul>
       <li><b>Nombre fácil de recordar.</b> Si ya tienes uno en redes, usa el mismo.</li>
       <li><b>Frase corta:</b> lo que te hace diferente en una línea.</li>

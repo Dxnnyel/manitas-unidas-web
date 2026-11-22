@@ -40,7 +40,7 @@
       if (lista.querySelector(`[data-id="${d.id}"]`)) return;
       const n = plantilla.content.firstElementChild.cloneNode(true);
       n.dataset.id = d.id;
-      n.querySelector("[data-emoji]").textContent = d.emoji;
+      n.querySelector("[data-emoji]").innerHTML = d.icono;  // SVG generado por el servidor
       n.querySelector("[data-nombre]").textContent = d.emprendedor;
       n.querySelector("[data-motivo]").textContent = d.motivo + (d.emprendimiento ? ` · ${d.emprendimiento}` : "");
       const desc = n.querySelector("[data-desc]");
@@ -106,7 +106,7 @@
     // Si la otra persona finaliza, avisar y salir
     window.FMU.on("video_finalizada", ({ datos: d }) => {
       if (d.id !== id) return;
-      window.FMU.aviso("La llamada terminó", "Gracias por usar la plataforma 💛", null, "📹");
+      window.FMU.aviso("La llamada terminó", "Gracias por usar la plataforma.", null, "video");
       setTimeout(() => (location.href = sala.dataset.urlSalida), 1800);
     });
 

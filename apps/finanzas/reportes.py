@@ -258,7 +258,7 @@ def pdf_constancia_donacion(m):
     else:
         h.append(Paragraph("Estos recursos se destinarán al desarrollo del objeto social de la fundación: formar y acompañar a "
                            "emprendedores y familias de la región.", normal))
-    h += [Spacer(1, 12), Paragraph("Agradecemos profundamente su compromiso con nuestra comunidad. 💛".replace("💛", ""), normal), Spacer(1, 50),
+    h += [Spacer(1, 12), Paragraph("Agradecemos profundamente su compromiso con nuestra comunidad.", normal), Spacer(1, 50),
           Table([["_______________________________", "_______________________________"],
                  ["Representante legal", "Contador(a)"]], colWidths=[8 * cm, 8 * cm],
                 style=[("ALIGN", (0, 0), (-1, -1), "CENTER"), ("FONTSIZE", (0, 0), (-1, -1), 10), ("TEXTCOLOR", (0, 1), (-1, 1), C_GRIS)]),

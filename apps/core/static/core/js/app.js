@@ -82,13 +82,13 @@ window.FMU = (() => {
 })();
 
 // Avisos emergentes (toasts) reutilizables
-window.FMU.aviso = function (titulo, texto, enlace, icono = "💬") {
+window.FMU.aviso = function (titulo, texto, enlace, icono = "message-circle") {
   const caja = document.getElementById("avisos");
   if (!caja) return;
   const a = document.createElement(enlace ? "a" : "div");
   a.className = "aviso";
   if (enlace) a.href = enlace;
-  const ic = document.createElement("span"); ic.className = "aviso__icono"; ic.textContent = icono;
+  const ic = document.createElement("span"); ic.className = "aviso__icono"; ic.innerHTML = window.FMU_ICONO(icono);
   const cuerpo = document.createElement("div");
   const b = document.createElement("b"); b.textContent = titulo;
   const p = document.createElement("p"); p.textContent = texto;
@@ -145,7 +145,7 @@ window.FMU.aviso = function (titulo, texto, enlace, icono = "💬") {
     const r = await fetch(cfg.dataset.urlAceptar.replace("/0/", `/${id}/`), { method: "POST", body: fd, headers: { "x-requested-with": "fetch" } });
     const d = await r.json();
     if (r.ok) { location.href = d.url; return; }
-    window.FMU.aviso("No se pudo atender", d.error, null, "⚠️");
+    window.FMU.aviso("No se pudo atender", d.error, null, "triangle-alert");
     document.querySelector(`.llamada[data-id="${id}"]`)?.remove();
     if (boton) { boton.disabled = false; boton.textContent = "Atender"; }
   };
@@ -154,7 +154,7 @@ window.FMU.aviso = function (titulo, texto, enlace, icono = "💬") {
     if (!caja || document.querySelector(`.llamada[data-id="${d.id}"]`)) return;
     const t = document.createElement("div");
     t.className = "llamada"; t.dataset.id = d.id; t.setAttribute("role", "alert");
-    const ic = document.createElement("span"); ic.className = "llamada__icono"; ic.textContent = d.emoji;
+    const ic = document.createElement("span"); ic.className = "llamada__icono"; ic.innerHTML = d.icono;  // SVG generado por el servidor
     const tx = document.createElement("div");
     const b = document.createElement("b"); b.textContent = `${d.emprendedor} pide ayuda`;
     const p = document.createElement("p"); p.textContent = d.motivo + (d.emprendimiento ? ` · ${d.emprendimiento}` : "");
@@ -180,7 +180,7 @@ window.FMU.aviso = function (titulo, texto, enlace, icono = "💬") {
       ajustarContador(1);
       if (cfg.dataset.disponible === "1" && !document.getElementById("bandejaVideo")) { tarjetaLlamada(datos); sonar(); }
       if (cfg.dataset.disponible !== "1" && !document.getElementById("bandejaVideo")) {
-        window.FMU.aviso(`${datos.emprendedor} pide ayuda`, "Activa «Disponible» para recibir llamadas.", cfg.dataset.urlVideo, "📹");
+        window.FMU.aviso(`${datos.emprendedor} pide ayuda`, "Activa «Disponible» para recibir llamadas.", cfg.dataset.urlVideo, "video");
       }
     });
     window.FMU.on("video_actualizada", ({ datos }) => {
@@ -194,14 +194,14 @@ window.FMU.aviso = function (titulo, texto, enlace, icono = "💬") {
     window.FMU.on("video_aceptada", ({ datos }) => {
       if (document.getElementById("esperaVideo")) return; // la sala de espera lo maneja
       sonar();
-      window.FMU.aviso(`${datos.atendida_por} aceptó tu llamada`, "Toca aquí para unirte ahora.", `/panel/videollamadas/${datos.id}/sala/`, "📹");
+      window.FMU.aviso(`${datos.atendida_por} aceptó tu llamada`, "Toca aquí para unirte ahora.", `/panel/videollamadas/${datos.id}/sala/`, "video");
     });
   }
 })();
 
 // Talleres: // Avisos para emprendedores (cualquier página del panel)
 (() => {
-  window.FMU?.on("taller_cupo", ({ datos }) => window.FMU.aviso("¡Se liberó un cupo!", `Ya estás inscrito(a) en «${datos.titulo}»`, datos.url, "🎉"));
-  window.FMU?.on("taller_cancelado", ({ datos }) => window.FMU.aviso("Taller cancelado", `«${datos.titulo}» fue cancelado.`, datos.url, "📅"));
-  window.FMU?.on("taller_nuevo", ({ datos }) => window.FMU.aviso(`Nuevo taller ${datos.emoji}`, `${datos.titulo} · ${datos.fecha}`, datos.url, "📣"));
+  window.FMU?.on("taller_cupo", ({ datos }) => window.FMU.aviso("¡Se liberó un cupo!", `Ya estás inscrito(a) en «${datos.titulo}»`, datos.url, "circle-check"));
+  window.FMU?.on("taller_cancelado", ({ datos }) => window.FMU.aviso("Taller cancelado", `«${datos.titulo}» fue cancelado.`, datos.url, "calendar"));
+  window.FMU?.on("taller_nuevo", ({ datos }) => window.FMU.aviso("Nuevo taller", `${datos.titulo} · ${datos.fecha}`, datos.url, "megaphone"));
 })();

@@ -16,7 +16,7 @@
       </form>
       {% if categorias %}
       <nav class="vitrina-cats revelar" aria-label="Categorías">
-        <a href="?{% if q %}q={{ q }}{% endif %}" class="{% if not categoria %}activo{% endif %}">✨ Todo</a>
+        <a href="?{% if q %}q={{ q }}{% endif %}" class="{% if not categoria %}activo{% endif %}">{% icono "layout-grid" %} Todo</a>
         {% for v, n, e in categorias %}<a href="?categoria={{ v }}{% if q %}&q={{ q }}{% endif %}" class="{% if categoria == v %}activo{% endif %}">{{ e }} {{ n }}</a>{% endfor %}
       </nav>
       {% endif %}
@@ -37,7 +37,7 @@
       </nav>
       {% endif %}
       {% else %}
-      <div class="vacio vacio--grande"><span>🔎</span><p>No encontramos emprendimientos{% if q %} para «{{ q }}»{% endif %}. Prueba con otra palabra.</p></div>
+      <div class="vacio vacio--grande"><span>{% icono "search" %}</span><p>No encontramos emprendimientos{% if q %} para «{{ q }}»{% endif %}. Prueba con otra palabra.</p></div>
       {% endif %}
 
       <div class="vitrina-cta revelar">

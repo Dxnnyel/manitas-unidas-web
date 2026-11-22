@@ -14,11 +14,11 @@
 <section class="bienvenida bienvenida--verde">
   <div>
     <p class="sobretitulo sobretitulo--claro">Tu camino de aprendizaje</p>
-    <h2>{% if asistidos %}¡Llevas {{ asistidos }} taller{{ asistidos|pluralize:"es" }}! 🎓{% else %}Tu primer taller te espera 🌱{% endif %}</h2>
+    <h2>{% if asistidos %}¡Llevas {{ asistidos }} taller{{ asistidos|pluralize:"es" }}!{% else %}Tu primer taller te espera{% endif %}</h2>
     <p>Inscríbete, asiste y descarga tu constancia de participación. Cada taller suma a tu crecimiento.</p>
   </div>
   <div class="medallas" aria-hidden="true">
-    {% for i in "12345" %}<span class="medalla {% if forloop.counter <= asistidos %}medalla--ganada{% endif %}">{% if forloop.counter <= asistidos %}🏅{% else %}○{% endif %}</span>{% endfor %}
+    {% for i in "12345" %}<span class="medalla {% if forloop.counter <= asistidos %}medalla--ganada{% endif %}">{% if forloop.counter <= asistidos %}{% icono "award" %}{% else %}{% icono "circle" %}{% endif %}</span>{% endfor %}
   </div>
 </section>
 {% endif %}
@@ -29,7 +29,7 @@
   {% for t in proximos %}{% include "talleres/_tarjeta.html" %}{% endfor %}
 </div>
 {% else %}
-<div class="tarjeta"><div class="vacio"><span>📅</span><p>No hay talleres programados por ahora.{% if gestor %} ¡Programa el primero!{% else %} Te avisaremos cuando haya uno nuevo.{% endif %}</p></div></div>
+<div class="tarjeta"><div class="vacio"><span>{% icono "calendar" %}</span><p>No hay talleres programados por ahora.{% if gestor %} ¡Programa el primero!{% else %} Te avisaremos cuando haya uno nuevo.{% endif %}</p></div></div>
 {% endif %}
 
 {% if gestor and pasados %}
@@ -40,7 +40,7 @@
     <tbody>
     {% for t in pasados %}
       <tr>
-        <td><b>{{ t.emoji }} {{ t.titulo }}</b>{% if t.cancelado %} <span class="chip chip--descartada">Cancelado</span>{% endif %}</td>
+        <td><b>{{ t.icono }} {{ t.titulo }}</b>{% if t.cancelado %} <span class="chip chip--descartada">Cancelado</span>{% endif %}</td>
         <td>{{ t.inicio|date:"j M Y" }}</td>
         <td>{{ t.n_inscritos }}</td>
         <td>{{ t.n_asistieron }}</td>
@@ -59,9 +59,9 @@
   <ul class="historial-video">
     {% for i in historial %}
     <li>
-      <span class="historial-video__emoji">{{ i.taller.emoji }}</span>
+      <span class="historial-video__emoji">{{ i.taller.icono }}</span>
       <div><b>{{ i.taller.titulo }}</b><small>{{ i.taller.inicio|date:"j M Y" }}{% if i.taller.facilitador %} · con {{ i.taller.facilitador.first_name }}{% endif %}</small></div>
-      {% if i.asistio %}<a href="{% url 'talleres:constancia' i.taller.slug %}" target="_blank" class="boton boton--borde boton--chico">📄 Constancia</a>{% else %}<span></span>{% endif %}
+      {% if i.asistio %}<a href="{% url 'talleres:constancia' i.taller.slug %}" target="_blank" class="boton boton--borde boton--chico">{% icono "file-down" %} Constancia</a>{% else %}<span></span>{% endif %}
       {% if i.asistio %}<span class="chip chip--inscrita">✓ Asististe</span>{% elif i.taller.cancelado %}<span class="chip">Cancelado</span>{% else %}<span class="chip chip--descartada">No asististe</span>{% endif %}
     </li>
     {% endfor %}

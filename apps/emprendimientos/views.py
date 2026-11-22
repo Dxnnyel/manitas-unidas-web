@@ -1,4 +1,5 @@
 import csv
+from apps.core.templatetags.iconos import svg_icono
 from datetime import date
 
 from django.contrib import messages
@@ -200,7 +201,7 @@ def vitrina(request):
         qs = qs.filter(Q(nombre__icontains=q) | Q(descripcion__icontains=q) | Q(productos__nombre__icontains=q)).distinct()
     pagina = Paginator(qs.order_by("nombre"), 12).get_page(request.GET.get("p"))
     usadas = set(Emprendimiento.objects.filter(publicado=True).values_list("categoria", flat=True))
-    categorias = [(v, n, Emprendimiento.EMOJI[v]) for v, n in Emprendimiento.Categoria.choices if v in usadas]
+    categorias = [(v, n, svg_icono(Emprendimiento.ICONO[v])) for v, n in Emprendimiento.Categoria.choices if v in usadas]
     return render(request, "emprendimientos/vitrina.html", {"pagina": pagina, "categoria": categoria, "q": q, "categorias": categorias})
 
 

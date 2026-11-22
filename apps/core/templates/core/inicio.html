@@ -37,7 +37,7 @@
       </div>
       <div class="tarjeta-flotante tf--chat">
         <span class="avatar avatar--verde">LM</span>
-        <div><b>Luisa · Repostería</b><p>¿Alguien sabe dónde comprar empaques al por mayor? 🧁</p></div>
+        <div><b>Luisa · Repostería</b><p>¿Alguien sabe dónde comprar empaques al por mayor?</p></div>
       </div>
       <div class="tarjeta-flotante tf--video">
         <span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="video" %}</span>
@@ -139,9 +139,9 @@
           <span class="app-barra__video">{% include "core/_icono.html" with nombre="video" %}</span>
         </div>
         <div class="app-chat">
-          <div class="msj msj--otro"><b>Carlos · Artesanías</b>Hoy vendí 12 mochilas en la feria 🙌 ¡gracias por los consejos!</div>
+          <div class="msj msj--otro"><b>Carlos · Artesanías</b>Hoy vendí 12 mochilas en la feria, ¡gracias por los consejos!</div>
           <div class="msj msj--otro"><b>Diana · Confección</b>¡Qué bien! ¿Cómo calculaste el precio?</div>
-          <div class="msj msj--yo">Con la plantilla del taller de finanzas 📊 se las comparto</div>
+          <div class="msj msj--yo">Con la plantilla del taller de finanzas se las comparto</div>
           <div class="msj msj--sistema">
             <span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="video" %}</span>
             <div><b>Solicitud de videollamada enviada</b><small>Un mentor te atenderá en breve</small></div>
@@ -151,7 +151,7 @@
         <div class="app-entrada"><span>Escribe un mensaje…</span><i>➤</i></div>
       </div>
       <div class="notificacion">
-        <span class="campana">🔔</span>
+        <span class="campana">{% icono "bell" %}</span>
         <div><b>Panel de la fundación</b><p>Diana solicita videollamada</p></div>
         <span class="mini-boton">Atender</span>
       </div>
@@ -190,17 +190,17 @@
     </div>
     <div class="historias">
       <article class="historia historia--1 revelar" style="--d:0">
-        <span class="historia__emoji">🍲</span>
+        <span class="historia__emoji">{% icono "utensils" %}</span>
         <h3>Gastronomía</h3>
         <p>De cocinar para la familia a vender en ferias locales con precios que sí dejan ganancia.</p>
       </article>
       <article class="historia historia--2 revelar" style="--d:1">
-        <span class="historia__emoji">💇🏽‍♀️</span>
+        <span class="historia__emoji">{% icono "scissors" %}</span>
         <h3>Belleza</h3>
         <p>Un servicio a domicilio que se organizó, consiguió clientes fijos y se dio a conocer en redes.</p>
       </article>
       <article class="historia historia--3 revelar" style="--d:2">
-        <span class="historia__emoji">🧵</span>
+        <span class="historia__emoji">{% icono "shirt" %}</span>
         <h3>Confección</h3>
         <p>Un taller en casa que aprendió a costear, formalizarse y crecer junto a otras emprendedoras.</p>
       </article>
@@ -246,7 +246,7 @@
     <form method="post" action="{% url 'core:inicio' %}#unete" class="formulario revelar" novalidate>
       {% csrf_token %}
       {% if messages %}
-        {% for m in messages %}<div class="alerta alerta--exito" role="status">🎉 {{ m }}</div>{% endfor %}
+        {% for m in messages %}<div class="alerta alerta--exito" role="status">{% icono "circle-check" %} {{ m }}</div>{% endfor %}
       {% endif %}
       {% if form.non_field_errors %}<div class="alerta alerta--error">{{ form.non_field_errors }}</div>{% endif %}
 

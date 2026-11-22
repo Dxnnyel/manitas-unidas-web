@@ -3,9 +3,9 @@
 {% block encabezado %}<h1>Registro de asistencia</h1>{% endblock %}
 {% block app %}
 <section class="espera {% if ok %}espera--aceptada{% endif %}">
-  <div class="espera__ondas" aria-hidden="true"><span></span><span></span><span></span><b>{% if ok %}✓{% else %}⚠️{% endif %}</b></div>
+  <div class="espera__ondas" aria-hidden="true"><span></span><span></span><span></span><b>{% if ok %}{% icono "circle-check" %}{% else %}{% icono "triangle-alert" %}{% endif %}</b></div>
   {% if ok %}
-    <h2>¡Bienvenido(a), {{ request.user.first_name }}! 🎉</h2>
+    <h2>¡Bienvenido(a), {{ request.user.first_name }}!</h2>
     <p>Tu asistencia a <b>«{{ t.titulo }}»</b> quedó registrada a las {{ ins.hora_asistencia|time:"g:i A"|lower }}.</p>
     <p class="tenue">Cuando termine el taller podrás descargar tu constancia de participación.</p>
     <a href="{% url 'talleres:detalle' t.slug %}" class="boton boton--naranja">Ver el taller</a>

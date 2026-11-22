@@ -6,12 +6,12 @@
 <section class="taller-cabecera emp-cat--{% if t.tema == 'finanzas' %}gastronomia{% elif t.tema == 'marketing' %}belleza{% elif t.tema == 'liderazgo' %}confeccion{% elif t.tema == 'sostenible' or t.tema == 'idea' %}agro{% elif t.tema == 'ferias' %}artesanias{% else %}otro{% endif %}">
   {% if t.portada %}<img src="{{ t.portada.url }}" alt="" class="taller-cabecera__img">{% endif %}
   <div class="taller-cabecera__contenido">
-    <div class="chips"><span class="chip">{{ t.emoji }} {{ t.get_tema_display }}</span><span class="chip">{{ t.get_modalidad_display }}</span><span class="chip chip--estado-{{ t.estado }}">{{ t.estado_txt }}</span></div>
+    <div class="chips"><span class="chip">{{ t.icono }} {{ t.get_tema_display }}</span><span class="chip">{{ t.get_modalidad_display }}</span><span class="chip chip--estado-{{ t.estado }}">{{ t.estado_txt }}</span></div>
     <h2>{{ t.titulo }}</h2>
     <div class="taller-datos">
-      <span>🗓️ <b>{{ t.inicio|date:"l j \d\e F" }}</b></span>
-      <span>🕒 {{ t.inicio|time:"g:i A"|lower }} – {{ t.fin|time:"g:i A"|lower }}</span>
-      {% if t.facilitador %}<span>👤 {{ t.facilitador }}</span>{% endif %}
+      <span>{% icono "calendar" %} <b>{{ t.inicio|date:"l j \d\e F" }}</b></span>
+      <span>{% icono "clock" %} {{ t.inicio|time:"g:i A"|lower }} – {{ t.fin|time:"g:i A"|lower }}</span>
+      {% if t.facilitador %}<span>{% icono "user" %} {{ t.facilitador }}</span>{% endif %}
     </div>
   </div>
 </section>
@@ -35,7 +35,7 @@
         <span class="chip chip--inscrita"><b id="totalAsistencia">{{ asistieron }}</b> de {{ inscritos|length }} asistieron</span>
       </div>
       <div class="herramientas">
-        <a href="{% url 'talleres:qr' t.slug %}" target="_blank" class="boton boton--naranja boton--chico">📱 Pantalla QR de asistencia</a>
+        <a href="{% url 'talleres:qr' t.slug %}" target="_blank" class="boton boton--naranja boton--chico">{% icono "qr-code" %} Pantalla QR de asistencia</a>
         <a href="{% url 'talleres:exportar' t.slug %}" class="boton boton--borde boton--chico">⬇ Excel (CSV)</a>
       </div>
       {% if inscritos %}
@@ -45,11 +45,11 @@
           <label class="interruptor"><input type="checkbox" {% if i.asistio %}checked{% endif %} aria-label="Asistió {{ i.usuario }}"><span></span></label>
           {% if i.usuario.foto %}<img src="{{ i.usuario.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--naranja">{{ i.usuario.iniciales }}</span>{% endif %}
           <div><b>{{ i.usuario }}</b><small>{% with e=i.usuario.emprendimientos.first %}{% if e %}{{ e.nombre }} · {% endif %}{% endwith %}{{ i.usuario.telefono|default:i.usuario.email }}</small></div>
-          <small class="lista-asistencia__hora" data-hora>{% if i.asistio %}{% if i.registro_asistencia == "qr" %}📱{% else %}✍️{% endif %} {{ i.hora_asistencia|time:"g:i A"|lower }}{% endif %}</small>
+          <small class="lista-asistencia__hora" data-hora>{% if i.asistio %}{% if i.registro_asistencia == "qr" %}{% icono "qr-code" %}{% else %}{% icono "pen-line" %}{% endif %} {{ i.hora_asistencia|time:"g:i A"|lower }}{% endif %}</small>
         </li>
         {% endfor %}
       </ul>
-      {% else %}<div class="vacio"><span>🪑</span><p>Aún no hay inscritos.</p></div>{% endif %}
+      {% else %}<div class="vacio"><span>{% icono "armchair" %}</span><p>Aún no hay inscritos.</p></div>{% endif %}
       {% if espera %}
       <h3 style="margin-top:1.2rem">Lista de espera ({{ espera|length }})</h3>
       <ol class="lista-espera">{% for i in espera %}<li>{{ i.usuario }} <small class="tenue">· {{ i.creada|timesince }}</small></li>{% endfor %}</ol>
@@ -69,12 +69,12 @@
         <div class="alerta alerta--error">Este taller fue cancelado.</div>
       {% elif mi %}
         {% if mi.estado == "inscrito" %}
-          <div class="inscrito-ok"><span>🎉</span><div><b>¡Estás inscrito(a)!</b><small>Te esperamos{% if t.modalidad != "virtual" %} en {{ t.lugar }}{% endif %}.</small></div></div>
+          <div class="inscrito-ok"><span>{% icono "circle-check" %}</span><div><b>¡Estás inscrito(a)!</b><small>Te esperamos{% if t.modalidad != "virtual" %} en {{ t.lugar }}{% endif %}.</small></div></div>
           {% if mi.asistio %}<p class="chip chip--inscrita">✓ Tu asistencia quedó registrada</p>{% endif %}
-          {% if t.enlace_virtual and t.modalidad != "presencial" and t.estado != "finalizado" %}<a href="{{ t.enlace_virtual }}" target="_blank" rel="noopener" class="boton boton--naranja boton--ancho">💻 Entrar a la clase virtual</a>{% endif %}
-          {% if mi.asistio and t.estado == "finalizado" %}<a href="{% url 'talleres:constancia' t.slug %}" target="_blank" class="boton boton--naranja boton--ancho">📄 Descargar constancia</a>{% endif %}
+          {% if t.enlace_virtual and t.modalidad != "presencial" and t.estado != "finalizado" %}<a href="{{ t.enlace_virtual }}" target="_blank" rel="noopener" class="boton boton--naranja boton--ancho">{% icono "laptop" %} Entrar a la clase virtual</a>{% endif %}
+          {% if mi.asistio and t.estado == "finalizado" %}<a href="{% url 'talleres:constancia' t.slug %}" target="_blank" class="boton boton--naranja boton--ancho">{% icono "file-down" %} Descargar constancia</a>{% endif %}
         {% else %}
-          <div class="inscrito-ok inscrito-ok--espera"><span>⏳</span><div><b>Estás en lista de espera</b><small>Posición {{ posicion }}. Si alguien cancela, entras automáticamente y te avisamos.</small></div></div>
+          <div class="inscrito-ok inscrito-ok--espera"><span>{% icono "hourglass" %}</span><div><b>Estás en lista de espera</b><small>Posición {{ posicion }}. Si alguien cancela, entras automáticamente y te avisamos.</small></div></div>
         {% endif %}
         {% if t.estado == "proximo" %}
         <form method="post" action="{% url 'talleres:cancelar_inscripcion' t.slug %}">{% csrf_token %}<button class="boton boton--borde boton--chico boton--ancho">Cancelar mi inscripción</button></form>

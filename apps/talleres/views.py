@@ -93,7 +93,7 @@ def crear(request):
         t.save()
         if form.cleaned_data["anunciar"] and t.publicado:
             servicios.anunciar(t, request.user)
-        messages.success(request, f"Taller «{t.titulo}» creado." + (" Lo anunciamos en la comunidad 📣" if form.cleaned_data["anunciar"] and t.publicado else ""))
+        messages.success(request, f"Taller «{t.titulo}» creado." + (" Lo anunciamos en la comunidad." if form.cleaned_data["anunciar"] and t.publicado else ""))
         return redirect("talleres:detalle", slug=t.slug)
     return render(request, "talleres/form.html", {"form": form})
 
@@ -131,7 +131,7 @@ def inscribir(request, slug):
     try:
         ins = servicios.inscribir(request.user, t.pk)
         if ins.estado == E.INSCRITO:
-            messages.success(request, f"¡Listo! Quedaste inscrito(a) en «{t.titulo}». 🎉")
+            messages.success(request, f"¡Listo! Quedaste inscrito(a) en «{t.titulo}».")
         else:
             messages.info(request, "El taller está lleno: quedaste en lista de espera. Si se libera un cupo te avisamos.")
     except servicios.ErrorTaller as e:

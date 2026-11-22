@@ -24,7 +24,7 @@
   {% if activa.estado == "pendiente" %}
   <section class="espera" id="esperaVideo" data-id="{{ activa.pk }}" data-creada="{{ activa.creada.isoformat }}"
            data-url-sala="{% url 'videollamadas:sala' activa.pk %}" data-url-estado="{% url 'videollamadas:estado' activa.pk %}">
-    <div class="espera__ondas" aria-hidden="true"><span></span><span></span><span></span><b>{{ activa.emoji }}</b></div>
+    <div class="espera__ondas" aria-hidden="true"><span></span><span></span><span></span><b>{{ activa.icono }}</b></div>
     <h2 data-titulo>Estamos avisando al equipo…</h2>
     <p data-texto>Cuando un mentor acepte, entrarás automáticamente a la videollamada. No cierres esta página.</p>
     <p class="espera__reloj">Esperando <b data-reloj>0:00</b></p>
@@ -37,7 +37,7 @@
   </section>
   {% else %}
   <section class="espera espera--aceptada">
-    <div class="espera__ondas" aria-hidden="true"><span></span><span></span><span></span><b>📹</b></div>
+    <div class="espera__ondas" aria-hidden="true"><span></span><span></span><span></span><b>{% icono "video" %}</b></div>
     <h2>{{ activa.atendida_por }} te está esperando</h2>
     <p>Tu videollamada está en curso.</p>
     <a href="{% url 'videollamadas:sala' activa.pk %}" class="boton boton--naranja">Unirme a la llamada</a>
@@ -51,11 +51,11 @@
     <h3>¿Sobre qué necesitas ayuda?</h3>
     <div class="motivos">
       {% for radio in form.motivo %}
-      <label class="motivo">{{ radio.tag }}<span><b>{% for v, e in form.instance.EMOJI.items %}{% if v == radio.data.value %}{{ e }}{% endif %}{% endfor %}</b>{{ radio.choice_label }}</span></label>
+      <label class="motivo">{{ radio.tag }}<span><b>{% for v, e in form.instance.ICONO.items %}{% if v == radio.data.value %}{% icono e %}{% endif %}{% endfor %}</b>{{ radio.choice_label }}</span></label>
       {% endfor %}
     </div>
     {% include "core/_campo.html" with campo=form.descripcion %}
-    <button type="submit" class="boton boton--naranja boton--ancho">📹 Pedir videollamada</button>
+    <button type="submit" class="boton boton--naranja boton--ancho">{% icono "video" %} Pedir videollamada</button>
     <p class="tenue centrado-texto">Necesitas cámara o micrófono. Funciona en el celular o el computador.</p>
   </form>
 
@@ -66,7 +66,7 @@
       {% for m in disponibles %}<li>{% if m.foto %}<img src="{{ m.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--verde">{{ m.iniciales }}</span>{% endif %}<div><b>{{ m }}</b><small>{{ m.get_rol_display }}</small></div><span class="punto-vivo"></span></li>{% endfor %}
     </ul>
     {% else %}
-    <div class="vacio"><span>🌙</span><p>Ahora mismo nadie está conectado. Puedes enviar tu solicitud igual: la verán en cuanto se conecten (se vence en 30 minutos), o escríbeles por el <a href="{% url 'chat:inicio' %}" class="enlace">chat</a>.</p></div>
+    <div class="vacio"><span>{% icono "moon" %}</span><p>Ahora mismo nadie está conectado. Puedes enviar tu solicitud igual: la verán en cuanto se conecten (se vence en 30 minutos), o escríbeles por el <a href="{% url 'chat:inicio' %}" class="enlace">chat</a>.</p></div>
     {% endif %}
     <h3 style="margin-top:1.4rem">¿Cómo funciona?</h3>
     <ol class="pasos-video">
@@ -84,7 +84,7 @@
   <ul class="historial-video">
     {% for h in historial %}
     <li>
-      <span class="historial-video__emoji">{{ h.emoji }}</span>
+      <span class="historial-video__emoji">{{ h.icono }}</span>
       <div><b>{{ h.get_motivo_display }}</b><small>{{ h.creada|date:"j M Y, g:i A" }}{% if h.atendida_por %} · con {{ h.atendida_por }}{% endif %}{% if h.duracion_min %} · {{ h.duracion_min }} min{% endif %}</small></div>
       {% if h.calificacion %}<span class="estrellas-fijas" aria-label="{{ h.calificacion }} de 5">{% for i in "12345" %}<i class="{% if forloop.counter <= h.calificacion %}activa{% endif %}">★</i>{% endfor %}</span>{% endif %}
       <span class="chip chip--video-{{ h.estado }}">{{ h.get_estado_display }}</span>

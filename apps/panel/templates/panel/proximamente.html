@@ -5,7 +5,7 @@
 <div class="tarjeta pronto-grande">
   <div class="pronto-grande__dibujo" aria-hidden="true">
     {% for i in "123456789012" %}<span class="orbita__punto" style="--i:{{ forloop.counter0 }}"></span>{% endfor %}
-    <span class="pronto-grande__emoji">🛠️</span>
+    <span class="pronto-grande__emoji">{% icono "wrench" %}</span>
   </div>
   <h2>Estamos construyendo esto</h2>
   <p>«{{ modulo }}» llega en una próxima fase de la plataforma. ¡Gracias por tu paciencia!</p>

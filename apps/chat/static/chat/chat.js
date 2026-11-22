@@ -45,14 +45,15 @@
       burbuja.appendChild(n);
     }
     const p = document.createElement("p");
-    p.textContent = m.eliminado ? (m.moderado ? "🛡️ Mensaje retirado por el equipo de la fundación" : "🚫 Mensaje eliminado") : m.texto;
+    if (m.eliminado) { p.className = "burbuja__retirado"; p.innerHTML = window.FMU_ICONO(m.moderado ? "shield" : "ban"); p.append(m.moderado ? " Mensaje retirado por el equipo de la fundación" : " Mensaje eliminado"); }
+    else p.textContent = m.texto;
     burbuja.appendChild(p);
     const pie = document.createElement("span"); pie.className = "burbuja__hora"; pie.textContent = m.hora;
     burbuja.appendChild(pie);
     if (!m.eliminado && (propio || puedeModerar)) {
       const x = document.createElement("button");
       x.type = "button"; x.className = "burbuja__borrar"; x.title = propio ? "Eliminar mi mensaje" : "Retirar mensaje (moderación)";
-      x.setAttribute("aria-label", x.title); x.textContent = "🗑";
+      x.setAttribute("aria-label", x.title); x.innerHTML = window.FMU_ICONO("trash-2");
       x.addEventListener("click", () => pedirEliminar(m.id, x));
       burbuja.appendChild(x);
     }
@@ -110,7 +111,7 @@
     const fd = new FormData(); fd.append("texto", t); fd.append("csrfmiddlewaretoken", csrf);
     const r = await fetch(chat.dataset.urlEnviar, { method: "POST", body: fd, headers: { "x-requested-with": "fetch" } });
     const d = await r.json();
-    if (!r.ok) { window.FMU.aviso("No se envió", d.error, null, "⚠️"); return; }
+    if (!r.ok) { window.FMU.aviso("No se envió", d.error, null, "triangle-alert"); return; }
     recibir({ mensaje: d.mensaje, propio: true });
   }
 
@@ -136,7 +137,7 @@
   async function pedirEliminar(id, boton) {
     if (boton.dataset.confirmar !== "1") {
       boton.dataset.confirmar = "1"; boton.textContent = "¿Eliminar?"; boton.classList.add("burbuja__borrar--confirmar");
-      setTimeout(() => { boton.dataset.confirmar = ""; boton.textContent = "🗑"; boton.classList.remove("burbuja__borrar--confirmar"); }, 3500);
+      setTimeout(() => { boton.dataset.confirmar = ""; boton.innerHTML = window.FMU_ICONO("trash-2"); boton.classList.remove("burbuja__borrar--confirmar"); }, 3500);
       return;
     }
     if (!window.FMU.enviar({ accion: "eliminar", mensaje: id })) {
@@ -179,7 +180,7 @@
 
   window.FMU.on("mensaje", recibir);
   window.FMU.on("eliminado", (d) => { if (d.mensaje.conversacion === convId) actualizarEliminado(d.mensaje); });
-  window.FMU.on("error", (d) => window.FMU.aviso("No se pudo enviar", d.mensaje, null, "⚠️"));
+  window.FMU.on("error", (d) => window.FMU.aviso("No se pudo enviar", d.mensaje, null, "triangle-alert"));
   let tEscribiendo;
   window.FMU.on("escribiendo", (d) => {
     if (d.conversacion !== convId) return;

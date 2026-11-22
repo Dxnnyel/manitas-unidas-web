@@ -77,6 +77,7 @@ TEMPLATES = [
                 "apps.chat.context_processors.no_leidos",
                 "apps.videollamadas.context_processors.videollamadas",
             ],
+            "builtins": ["apps.core.templatetags.iconos"],
         },
     },
 ]

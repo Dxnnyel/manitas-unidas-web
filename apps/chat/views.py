@@ -149,7 +149,7 @@ def grupo_crear(request):
                                            descripcion=form.cleaned_data["descripcion"], creada_por=request.user)
         miembros = set(form.cleaned_data["participantes"]) | {request.user}
         Participacion.objects.bulk_create([Participacion(conversacion=conv, usuario=u) for u in miembros])
-        Mensaje.objects.create(conversacion=conv, autor=request.user, texto=f"👋 Creé este grupo: «{conv.nombre}». ¡Bienvenidos!")
+        Mensaje.objects.create(conversacion=conv, autor=request.user, texto=f"Creé este grupo: «{conv.nombre}». ¡Bienvenidos!")
         servicios.avisar_nueva_conversacion(conv)
         messages.success(request, "Grupo creado.")
         return redirect("chat:conversacion", pk=conv.pk)

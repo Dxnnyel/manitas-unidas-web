@@ -1,6 +1,6 @@
 <a href="{% url 'emprendimientos:vitrina_detalle' emp.slug %}" class="emp-tarjeta revelar" style="--d:{{ forloop.counter0|default:0 }}">
   <div class="emp-tarjeta__portada emp-cat--{{ emp.categoria }}">
-    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="" loading="lazy">{% else %}<span class="emp-tarjeta__emoji">{{ emp.emoji }}</span>{% endif %}
+    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="" loading="lazy">{% else %}<span class="emp-tarjeta__emoji">{{ emp.icono }}</span>{% endif %}
     <span class="emp-tarjeta__cat">{{ emp.get_categoria_display }}</span>
   </div>
   <div class="emp-tarjeta__cuerpo">
@@ -8,7 +8,7 @@
     <h3>{{ emp.nombre }}</h3>
     {% if emp.eslogan %}<p class="emp-tarjeta__eslogan">{{ emp.eslogan }}</p>{% else %}<p class="emp-tarjeta__eslogan">{{ emp.descripcion|truncatewords:14 }}</p>{% endif %}
     <div class="emp-tarjeta__pie">
-      <span>📍 {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }}</span>
+      <span>{% icono "map-pin" %} {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }}</span>
       {% if emp.n %}<span>{{ emp.n }} producto{{ emp.n|pluralize }}</span>{% endif %}
     </div>
   </div>

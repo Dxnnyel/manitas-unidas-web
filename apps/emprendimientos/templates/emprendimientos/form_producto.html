@@ -7,7 +7,7 @@
   <div class="tarjeta formulario-app">
     <label class="subir subir--producto">
       <input type="file" name="imagen" accept="image/*" class="oculto" data-vista="vista-prod">
-      <span class="subir__vista" id="vista-prod">{% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="">{% else %}📸{% endif %}</span>
+      <span class="subir__vista" id="vista-prod">{% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="">{% else %}{% icono "camera" %}{% endif %}</span>
       <b>Foto del producto</b><small>Toca para elegir una imagen (máx. 5 MB)</small>
     </label>
     {% for e in form.imagen.errors %}<small class="error">{{ e }}</small>{% endfor %}
@@ -28,7 +28,7 @@
     </div>
   </div>
   <aside class="tarjeta tarjeta--ayuda consejos">
-    <h3>💡 ¿Cómo poner el precio?</h3>
+    <h3>{% icono "lightbulb" %} ¿Cómo poner el precio?</h3>
     <ul>
       <li>Suma lo que te cuesta hacerlo (materiales, empaque, transporte).</li>
       <li>Agrega el valor de tu tiempo: ¡tu trabajo también cuesta!</li>

@@ -1,8 +1,8 @@
 {% with url=request.resolver_match.url_name %}
 <nav class="pestanas" aria-label="Secciones de finanzas">
-  <a href="{% url 'finanzas:tablero' %}" class="{% if url == 'tablero' %}activa{% endif %}">📊 Resumen</a>
-  <a href="{% url 'finanzas:movimientos' %}" class="{% if url == 'movimientos' or url == 'detalle' or url == 'crear' or url == 'editar' %}activa{% endif %}">📒 Movimientos</a>
-  <a href="{% url 'finanzas:terceros' %}" class="{% if 'tercero' in url %}activa{% endif %}">🤝 Donantes y proveedores</a>
+  <a href="{% url 'finanzas:tablero' %}" class="{% if url == 'tablero' %}activa{% endif %}">{% icono "chart-column" %} Resumen</a>
+  <a href="{% url 'finanzas:movimientos' %}" class="{% if url == 'movimientos' or url == 'detalle' or url == 'crear' or url == 'editar' %}activa{% endif %}">{% icono "notebook-text" %} Movimientos</a>
+  <a href="{% url 'finanzas:terceros' %}" class="{% if 'tercero' in url %}activa{% endif %}">{% icono "handshake" %} Donantes y proveedores</a>
   <span class="pestanas__acciones">
     <a href="{% url 'finanzas:crear' 'ingreso' %}" class="boton boton--ingreso boton--chico">+ Ingreso</a>
     <a href="{% url 'finanzas:crear' 'egreso' %}" class="boton boton--egreso boton--chico">− Egreso</a>

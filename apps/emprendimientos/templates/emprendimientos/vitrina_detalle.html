@@ -5,19 +5,19 @@
 {% include "core/_nav_publico.html" %}
 <main class="ficha">
   <section class="ficha__portada emp-cat--{{ emp.categoria }}">
-    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}<span class="emp-tarjeta__emoji">{{ emp.emoji }}</span>{% endif %}
+    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}<span class="emp-tarjeta__emoji">{{ emp.icono }}</span>{% endif %}
   </section>
   <div class="contenedor">
     <section class="ficha__cabeza revelar">
       <div class="emp-tarjeta__logo emp-tarjeta__logo--xl emp-cat--{{ emp.categoria }}">{% if emp.logo %}<img src="{{ emp.logo.url }}" alt="Logo de {{ emp.nombre }}">{% else %}{{ emp.nombre|slice:":1"|upper }}{% endif %}</div>
       <div class="ficha__titulo">
-        <p class="sobretitulo">{{ emp.emoji }} {{ emp.get_categoria_display }}</p>
+        <p class="sobretitulo">{{ emp.icono }} {{ emp.get_categoria_display }}</p>
         <h1>{{ emp.nombre }}</h1>
         {% if emp.eslogan %}<p class="ficha__eslogan">{{ emp.eslogan }}</p>{% endif %}
-        <p class="tenue">📍 {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }} · Emprendimiento acompañado por la Fundación Manitas Unidas</p>
+        <p class="tenue">{% icono "map-pin" %} {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }} · Emprendimiento acompañado por la Fundación Manitas Unidas</p>
       </div>
       <div class="ficha__contacto">
-        {% if emp.whatsapp %}<a href="https://wa.me/{{ emp.whatsapp_internacional }}?text={{ 'Hola! Vi tu emprendimiento en la vitrina de la Fundación Manitas Unidas'|urlencode }}" target="_blank" rel="noopener" class="boton boton--whatsapp">💬 Escribir por WhatsApp</a>{% endif %}
+        {% if emp.whatsapp %}<a href="https://wa.me/{{ emp.whatsapp_internacional }}?text={{ 'Hola! Vi tu emprendimiento en la vitrina de la Fundación Manitas Unidas'|urlencode }}" target="_blank" rel="noopener" class="boton boton--whatsapp">{% icono "message-circle" %} Escribir por WhatsApp</a>{% endif %}
         {% if user.is_authenticated and user != emp.dueno %}<a href="{% url 'chat:con_usuario' emp.dueno.pk %}" class="boton boton--borde boton--chico">Chatear en la plataforma</a>{% endif %}
         <div class="ficha__redes">
           {% if emp.instagram %}<a href="https://instagram.com/{{ emp.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
@@ -46,7 +46,7 @@
           {% endfor %}
         </div>
         {% else %}
-        <div class="vacio"><span>🛍️</span><p>Este emprendimiento aún no ha publicado productos.</p></div>
+        <div class="vacio"><span>{% icono "shopping-bag" %}</span><p>Este emprendimiento aún no ha publicado productos.</p></div>
         {% endif %}
       </section>
       <aside class="ficha__sobre revelar">

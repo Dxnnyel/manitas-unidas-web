@@ -15,7 +15,7 @@
       <dt>Forma de pago</dt><dd>{{ m.get_metodo_display }}</dd>
       {% if m.proyecto %}<dt>Proyecto</dt><dd>{{ m.proyecto }}</dd>{% endif %}
       {% if m.notas %}<dt>Notas</dt><dd>{{ m.notas|linebreaksbr }}</dd>{% endif %}
-      <dt>Soporte</dt><dd>{% if m.soporte %}<a class="enlace" target="_blank" href="{% url 'finanzas:soporte' m.pk %}">📎 Ver soporte</a>{% else %}<span class="rojo">Sin soporte adjunto</span>{% endif %}</dd>
+      <dt>Soporte</dt><dd>{% if m.soporte %}<a class="enlace" target="_blank" href="{% url 'finanzas:soporte' m.pk %}">{% icono "paperclip" %} Ver soporte</a>{% else %}<span class="rojo">Sin soporte adjunto</span>{% endif %}</dd>
       <dt>Registró</dt><dd>{{ m.registrado_por|default:"—" }} · {{ m.creado|date:"j M Y, g:i A" }}</dd>
       {% if m.anulado %}<dt>Anulado por</dt><dd>{{ m.anulado_por }} · {{ m.anulado_en|date:"j M Y, g:i A" }}<br><i>{{ m.motivo_anulacion }}</i></dd>{% endif %}
     </dl>
@@ -26,7 +26,7 @@
       <h3>Acciones</h3>
       <div class="acciones-form">
         <a href="{% url 'finanzas:editar' m.pk %}" class="boton boton--borde boton--chico">Editar</a>
-        {% if m.es_donacion %}<a href="{% url 'finanzas:constancia' m.pk %}" target="_blank" class="boton boton--naranja boton--chico">📄 Constancia de {{ m.get_categoria_display|lower }}</a>{% endif %}
+        {% if m.es_donacion %}<a href="{% url 'finanzas:constancia' m.pk %}" target="_blank" class="boton boton--naranja boton--chico">{% icono "file-down" %} Constancia de {{ m.get_categoria_display|lower }}</a>{% endif %}
       </div>
     </section>
     <section class="tarjeta">

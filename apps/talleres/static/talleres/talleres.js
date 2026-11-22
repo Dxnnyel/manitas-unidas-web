@@ -14,14 +14,14 @@
         if (!r.ok) { chk.checked = !chk.checked; return; }
         const d = await r.json();
         li.classList.toggle("presente", d.asistio);
-        li.querySelector("[data-hora]").textContent = d.asistio ? "✍️ ahora" : "";
+        li.querySelector("[data-hora]").innerHTML = d.asistio ? window.FMU_ICONO("pen-line") + " ahora" : "";
         total.textContent = d.total;
       });
     });
     window.FMU?.on("taller_asistencia", ({ datos }) => {
       if (datos.taller !== tallerId) return;
       const li = caja.querySelector(`[data-ins="${datos.inscripcion}"]`);
-      if (li) { li.classList.add("presente"); li.querySelector("input").checked = true; li.querySelector("[data-hora]").textContent = `📱 ${datos.hora}`; }
+      if (li) { li.classList.add("presente"); li.querySelector("input").checked = true; li.querySelector("[data-hora]").innerHTML = window.FMU_ICONO("qr-code") + " " + String(datos.hora).replace(/[<>&]/g, ""); }
       total.textContent = caja.querySelectorAll(".lista-asistencia li.presente").length;
     });
   }

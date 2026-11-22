@@ -5,7 +5,7 @@
 {% block app %}
 <section class="emp-cabecera">
   <div class="emp-cabecera__portada emp-cat--{{ emp.categoria }}">
-    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}<span class="emp-tarjeta__emoji">{{ emp.emoji }}</span>{% endif %}
+    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}<span class="emp-tarjeta__emoji">{{ emp.icono }}</span>{% endif %}
   </div>
   <div class="emp-cabecera__info">
     <div class="emp-tarjeta__logo emp-tarjeta__logo--grande emp-cat--{{ emp.categoria }}">{% if emp.logo %}<img src="{{ emp.logo.url }}" alt="">{% else %}{{ emp.nombre|slice:":1"|upper }}{% endif %}</div>
@@ -13,11 +13,11 @@
       <div class="chips"><span class="chip chip--rol-emprendedor">{{ emp.get_categoria_display }}</span><span class="chip">{{ emp.get_etapa_display }}</span>{% if emp.publicado %}<span class="chip chip--inscrita">● En la vitrina</span>{% else %}<span class="chip chip--descartada">Oculto de la vitrina</span>{% endif %}</div>
       <h2>{{ emp.nombre }}</h2>
       {% if emp.eslogan %}<p class="emp-cabecera__eslogan">{{ emp.eslogan }}</p>{% endif %}
-      <p class="tenue">De {{ emp.dueno }} · 📍 {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }}</p>
+      <p class="tenue">De {{ emp.dueno }} · {% icono "map-pin" %} {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }}</p>
     </div>
     <div class="emp-cabecera__acciones">
       {% if emp.publicado %}<a href="{{ emp.get_absolute_url }}" target="_blank" class="boton boton--borde boton--chico">Ver en la vitrina ↗</a>{% endif %}
-      {% if emp.dueno != request.user %}<a href="{% url 'chat:con_usuario' emp.dueno.pk %}" class="boton boton--naranja boton--chico">💬 Enviar mensaje</a>{% endif %}
+      {% if emp.dueno != request.user %}<a href="{% url 'chat:con_usuario' emp.dueno.pk %}" class="boton boton--naranja boton--chico">{% icono "message-circle" %} Enviar mensaje</a>{% endif %}
       {% if puede_editar %}<a href="{% url 'emprendimientos:editar' emp.pk %}" class="boton boton--borde boton--chico">Editar datos</a>{% endif %}
     </div>
   </div>
@@ -59,7 +59,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="vacio"><span>🛍️</span><p>Todavía no hay productos.{% if puede_editar %} ¡Agrega el primero para que aparezca en la vitrina!{% endif %}</p></div>
+  <div class="vacio"><span>{% icono "shopping-bag" %}</span><p>Todavía no hay productos.{% if puede_editar %} ¡Agrega el primero para que aparezca en la vitrina!{% endif %}</p></div>
   {% endif %}
 </div>
 

@@ -35,7 +35,7 @@
       <dt><span class="chip chip--rol-emprendedor">Emprendedor(a)</span></dt><dd>Usa el chat, talleres y pide ayuda por videollamada.</dd>
     </dl>
     {% if not usuario %}
-    <p class="tenue">🔒 No escribes contraseñas por nadie: la persona recibe un correo para crear la suya.</p>
+    <p class="tenue">{% icono "lock" %} No escribes contraseñas por nadie: la persona recibe un correo para crear la suya.</p>
     {% else %}
     <form method="post" action="{% url 'panel:miembro_reenviar' usuario.pk %}">
       {% csrf_token %}

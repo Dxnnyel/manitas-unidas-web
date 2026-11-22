@@ -2,24 +2,24 @@
 {% load static %}
 {% block titulo %}Videollamada{% endblock %}
 {% block body_class %}pagina-app pagina-sala{% endblock %}
-{% block encabezado %}<h1>{% if es_equipo %}Llamada con {{ sol.emprendedor.first_name }}{% else %}Llamada con {{ sol.atendida_por.first_name }}{% endif %}</h1><p>{{ sol.emoji }} {{ sol.get_motivo_display }}</p>{% endblock %}
+{% block encabezado %}<h1>{% if es_equipo %}Llamada con {{ sol.emprendedor.first_name }}{% else %}Llamada con {{ sol.atendida_por.first_name }}{% endif %}</h1><p>{{ sol.icono }} {{ sol.get_motivo_display }}</p>{% endblock %}
 {% block app %}
 <div class="sala" id="salaVideo" data-id="{{ sol.pk }}" data-url-notas="{% url 'videollamadas:notas' sol.pk %}" data-url-salida="{% url 'videollamadas:inicio' %}">
   <section class="sala__video">
     {% if sol.estado == "aceptada" %}
       {% if error %}
-      <div class="cargando cargando--error"><span>⚠️</span><p>{{ error }}</p></div>
+      <div class="cargando cargando--error"><span>{% icono "triangle-alert" %}</span><p>{{ error }}</p></div>
       {% else %}
       <div id="marcoVideo" class="sala__marco"></div>
       <div class="cargando" id="cargandoVideo">
-        <div class="espera__ondas espera__ondas--claro" aria-hidden="true"><span></span><span></span><span></span><b>📹</b></div>
+        <div class="espera__ondas espera__ondas--claro" aria-hidden="true"><span></span><span></span><span></span><b>{% icono "video" %}</b></div>
         <p class="cargando__texto">Conectando con la sala de video…</p>
         <p class="cargando__error">No pudimos cargar el video aquí. <a href="{{ datos.url }}" target="_blank" rel="noopener">Ábrelo en una pestaña nueva ↗</a></p>
         <small>Si el navegador lo pide, permite usar la cámara y el micrófono.</small>
       </div>
       {% endif %}
     {% else %}
-      <div class="cargando"><span>✅</span><p class="cargando__texto">Esta llamada ya terminó{% if sol.duracion_min %} ({{ sol.duracion_min }} min){% endif %}.</p><a href="{% url 'videollamadas:inicio' %}" class="boton boton--naranja">Volver</a></div>
+      <div class="cargando"><span>{% icono "circle-check" %}</span><p class="cargando__texto">Esta llamada ya terminó{% if sol.duracion_min %} ({{ sol.duracion_min }} min){% endif %}.</p><a href="{% url 'videollamadas:inicio' %}" class="boton boton--naranja">Volver</a></div>
     {% endif %}
   </section>
 

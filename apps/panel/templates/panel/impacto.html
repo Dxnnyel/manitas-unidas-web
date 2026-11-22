@@ -4,11 +4,11 @@
 {% block encabezado %}<h1>Indicadores de impacto</h1><p>Lo que la fundación está logrando, en cifras. Actualizado {{ d.generado|date:"j \d\e F, g:i A" }}.</p>{% endblock %}
 {% block app %}
 <div class="herramientas">
-  <a href="{% url 'panel:impacto_pdf' %}" target="_blank" class="boton boton--naranja boton--chico">📄 Informe de impacto (PDF) para aliados</a>
+  <a href="{% url 'panel:impacto_pdf' %}" target="_blank" class="boton boton--naranja boton--chico">{% icono "file-down" %} Informe de impacto (PDF) para aliados</a>
   <span class="tenue">Ideal para la asamblea, la junta, convocatorias y donantes.</span>
 </div>
 
-<h2 class="titulo-bloque">🌱 Emprendedores y emprendimientos</h2>
+<h2 class="titulo-bloque">{% icono "sprout" %} Emprendedores y emprendimientos</h2>
 <section class="kpis">
   <article class="kpi"><p>Emprendedores acompañados</p><b>{{ d.emprendedores }}</b><small>+{{ d.emprendedores_mes }} este mes</small></article>
   <article class="kpi"><p>Emprendimientos registrados</p><b>{{ d.emprendimientos }}</b><small>{{ d.emprendimientos_publicados }} en la vitrina pública</small></article>
@@ -31,7 +31,7 @@
   </section>
 </div>
 
-<h2 class="titulo-bloque">🎓 Formación</h2>
+<h2 class="titulo-bloque">{% icono "graduation-cap" %} Formación</h2>
 <section class="kpis">
   <article class="kpi"><p>Talleres realizados</p><b>{{ d.talleres_realizados }}</b><small>{{ d.talleres_proximos }} programado{{ d.talleres_proximos|pluralize }}</small></article>
   <article class="kpi"><p>Personas formadas</p><b>{{ d.asistentes_unicos }}</b><small>{{ d.asistencias }} asistencias en total</small></article>
@@ -41,7 +41,7 @@
 <div class="rejilla" style="align-items:start">
   {% include "panel/_grafica_serie.html" with s=d.serie_asistencias titulo="Asistencias a talleres por mes" sub="Registros de asistencia (QR o manual), últimos 12 meses" unidad="asistencia" %}
   <section class="tarjeta">
-    <h3>💬 Acompañamiento y comunidad</h3>
+    <h3>{% icono "message-circle" %} Acompañamiento y comunidad</h3>
     <dl class="indicadores">
       <div><dt>Asesorías por videollamada</dt><dd>{{ d.videollamadas }} <small>{{ d.videollamadas_30 }} en los últimos 30 días</small></dd></div>
       <div><dt>Minutos de mentoría</dt><dd>{{ d.minutos_acompanamiento }}</dd></div>
@@ -54,7 +54,7 @@
 </div>
 
 {% if request.user.es_director %}
-<h2 class="titulo-bloque">💰 Uso de los recursos · {{ d.anio }}</h2>
+<h2 class="titulo-bloque">{% icono "wallet" %} Uso de los recursos · {{ d.anio }}</h2>
 <section class="kpis kpis--3">
   <article class="kpi"><p>Recursos recibidos</p><b>{{ d.ingresos_anio|cop }}</b><span class="kpi__marca kpi__marca--ingreso" aria-hidden="true"></span></article>
   <article class="kpi"><p>Recursos ejecutados</p><b>{{ d.egresos_anio|cop }}</b><span class="kpi__marca kpi__marca--egreso" aria-hidden="true"></span></article>

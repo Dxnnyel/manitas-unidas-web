@@ -1,7 +1,7 @@
 {% for c in conversaciones %}
 <a href="{% url 'chat:conversacion' c.pk %}" class="conv {% if c.pk == activa %}conv--activa{% endif %} {% if c.no_leidos %}conv--nueva{% endif %}" data-conv="{{ c.pk }}" data-titulo="{{ c.titulo|lower }}">
-  {% if c.tipo == "comunidad" %}<span class="avatar avatar--comunidad">🌻</span>
-  {% elif c.tipo == "grupo" %}<span class="avatar avatar--grupo">👥</span>
+  {% if c.tipo == "comunidad" %}<span class="avatar avatar--comunidad">{% icono "flower-2" %}</span>
+  {% elif c.tipo == "grupo" %}<span class="avatar avatar--grupo">{% icono "users" %}</span>
   {% elif c.otro_usuario.foto %}<img src="{{ c.otro_usuario.foto.url }}" alt="" class="avatar avatar--foto">
   {% else %}<span class="avatar avatar--{% if c.otro_usuario.es_equipo %}verde{% else %}naranja{% endif %}">{{ c.otro_usuario.iniciales }}</span>{% endif %}
   <div class="conv__texto">
