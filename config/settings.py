@@ -6,6 +6,7 @@ En desarrollo, si no hay DATABASE_URL, se usa SQLite para arrancar rápido.
 En producción se usa PostgreSQL con DATABASE_URL=postgres://usuario:clave@host:5432/bd
 """
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -59,6 +60,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.core.middleware.SeguridadMiddleware",  # CSP, sesiones cortas para roles sensibles, dos pasos
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -145,6 +147,11 @@ else:
 
 # Protección contra adivinar contraseñas: intentos fallidos permitidos antes de bloquear 15 minutos
 LOGIN_MAX_INTENTOS = int(os.getenv("LOGIN_MAX_INTENTOS", "5"))
+# Cuentas creadas desde el registro público: esperan aprobación de la dirección (ver cuentas.Usuario.aprobado)
+REGISTRO_REQUIERE_APROBACION = os.getenv("REGISTRO_REQUIERE_APROBACION", "True").lower() == "true"
+# Protección anti-robots y límites de envío (apps/core/antispam.py). Apagada al correr las pruebas generales;
+# las pruebas de antispam la encienden con override_settings.
+ANTISPAM_ACTIVO = os.getenv("ANTISPAM_ACTIVO", "False" if "test" in sys.argv else "True").lower() == "true"
 
 # --- Videollamadas ---
 # "jitsi" (sin llaves, por defecto) o "daily" (requiere DAILY_API_KEY). Ver apps/videollamadas/proveedores.py
@@ -197,7 +204,8 @@ CSRF_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # 2 semanas
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # 2 semanas (emprendedores y mentores)
+SESION_SENSIBLE_SEGUNDOS = int(os.getenv("SESION_SENSIBLE_SEGUNDOS", str(2 * 60 * 60)))  # Directora y Contador: 2 h sin uso
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

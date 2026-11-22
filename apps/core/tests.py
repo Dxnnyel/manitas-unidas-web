@@ -64,3 +64,48 @@ class CorreoBrevoTests(TestCase):
         err = urllib.error.HTTPError("u", 401, "no", {}, io.BytesIO(b'{"message":"Key not found"}'))
         with mock.patch("apps.core.correo.urllib.request.urlopen", side_effect=err):
             self.assertEqual(send_mail("x", "y", None, ["a@b.co"], fail_silently=True), 0)
+
+
+@override_settings(ANTISPAM_ACTIVO=True)
+class AntispamTests(TestCase):
+    """Formularios públicos: trampa invisible, tiempo mínimo y límite por conexión."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def _datos(self, **extra):
+        import time
+        from django.core import signing
+        from apps.core.antispam import _SAL
+        d = {"nombre": "Ana Ruiz", "telefono": "3001234567", "correo": "", "etapa": "idea", "tipo_negocio": "", "mensaje": "",
+             "acepta_datos": "on", "sitio_web": "", "fmu_t": signing.dumps(int(time.time()) - 10, salt=_SAL)}
+        d.update(extra)
+        return d
+
+    def test_persona_real_se_guarda(self):
+        self.client.post(reverse("core:inicio"), self._datos())
+        self.assertEqual(Preinscripcion.objects.count(), 1)
+
+    def test_robot_que_llena_la_trampa_no_se_guarda_pero_ve_exito(self):
+        r = self.client.post(reverse("core:inicio"), self._datos(sitio_web="http://spam.example"), follow=True)
+        self.assertEqual(Preinscripcion.objects.count(), 0)
+        self.assertContains(r, "Recibimos tu inscripci")
+
+    def test_envio_demasiado_rapido_o_sin_ficha_no_se_guarda(self):
+        import time
+        from django.core import signing
+        from apps.core.antispam import _SAL
+        self.client.post(reverse("core:inicio"), self._datos(fmu_t=signing.dumps(int(time.time()), salt=_SAL)))
+        self.client.post(reverse("core:inicio"), self._datos(fmu_t="inventada"))
+        self.assertEqual(Preinscripcion.objects.count(), 0)
+
+    def test_limite_de_5_por_hora_por_conexion(self):
+        for i in range(7):
+            self.client.post(reverse("core:inicio"), self._datos(nombre=f"Persona {i}"))
+        self.assertEqual(Preinscripcion.objects.count(), 5)
+
+    def test_formulario_lleva_la_trampa(self):
+        r = self.client.get(reverse("core:inicio"))
+        self.assertContains(r, 'name="sitio_web"')
+        self.assertContains(r, 'name="fmu_t"')

@@ -1,0 +1,18 @@
+{% extends "cuentas/auth_base.html" %}
+{% block title %}Código de verificación · Fundación Manitas Unidas{% endblock %}
+{% block auth %}
+<span class="auth__icono">{% icono "shield" %}</span>
+<h1>Código de verificación</h1>
+<p class="auth__intro">Abre tu aplicación de autenticación (Google Authenticator, Microsoft Authenticator…) y escribe el código de 6 dígitos de <b>Manitas Unidas</b>.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if error %}<div class="alerta alerta--error">{{ error }}</div>{% endif %}
+  <div class="campo">
+    <label for="codigo">Código</label>
+    <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="123456" autofocus required class="campo-codigo">
+  </div>
+  <button class="boton boton--naranja boton--ancho" type="submit">Verificar</button>
+</form>
+<form method="post" action="{% url 'cuentas:logout' %}" class="auth__pie">{% csrf_token %}<button type="submit" class="enlace-boton">Salir</button></form>
+<p class="auth__pie tenue">¿Perdiste el celular? Pide a la dirección que desactive la verificación en dos pasos de tu cuenta.</p>
+{% endblock %}

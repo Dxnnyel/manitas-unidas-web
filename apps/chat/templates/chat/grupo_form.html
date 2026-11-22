@@ -9,7 +9,7 @@
     {% include "core/_campo.html" with campo=form.descripcion %}
     <fieldset class="campo">
       <legend>Participantes *</legend>
-      <input type="search" class="filtro-personas" placeholder="Filtrar por nombre" aria-label="Filtrar participantes" oninput="const t=this.value.toLowerCase();this.parentElement.querySelectorAll('.check-persona').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(t))">
+      <input type="search" class="filtro-personas" placeholder="Filtrar por nombre" aria-label="Filtrar participantes" data-filtrar-personas>
       <div class="lista-checks">
         {% for chk in form.participantes %}
         <label class="check-persona">{{ chk.tag }}<span>{{ chk.choice_label }}</span></label>

@@ -47,6 +47,13 @@ class Usuario(AbstractUser):
         "disponible para videollamadas", default=False,
         help_text="Solo aplica al equipo de la fundación.",
     )
+    aprobado = models.BooleanField(
+        "cuenta aprobada", default=True,
+        help_text="Las cuentas creadas desde el registro público esperan la aprobación de la dirección "
+                  "antes de escribir en la comunidad y aparecer en la vitrina.",
+    )
+    dos_pasos_activo = models.BooleanField("verificación en dos pasos", default=False)
+    dos_pasos_secreto = models.CharField(max_length=64, blank=True, editable=False)
     acepta_datos = models.BooleanField("autorizó tratamiento de datos", default=False)
     fecha_autorizacion = models.DateTimeField(null=True, blank=True)
 

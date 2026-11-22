@@ -4,7 +4,7 @@
 <h1>Crea tu cuenta de emprendedor(a)</h1>
 <p class="auth__intro">Únete a la comunidad: talleres, chat con otros emprendedores y ayuda por videollamada.</p>
 <form method="post" novalidate>
-  {% csrf_token %}
+  {% csrf_token %}{% trampa_antispam %}
   <div class="campo-doble">
     {% include "core/_campo.html" with campo=form.first_name %}
     {% include "core/_campo.html" with campo=form.last_name %}

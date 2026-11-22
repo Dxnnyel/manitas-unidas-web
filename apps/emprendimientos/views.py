@@ -192,7 +192,7 @@ def informe_pdf(request):
 # ---------- Vitrina pública ----------
 
 def vitrina(request):
-    qs = Emprendimiento.objects.filter(publicado=True, dueno__is_active=True).annotate(n=Count("productos"))
+    qs = Emprendimiento.objects.filter(publicado=True, dueno__is_active=True, dueno__aprobado=True).annotate(n=Count("productos"))
     categoria = request.GET.get("categoria", "")
     q = request.GET.get("q", "").strip()
     if categoria:
@@ -200,15 +200,15 @@ def vitrina(request):
     if q:
         qs = qs.filter(Q(nombre__icontains=q) | Q(descripcion__icontains=q) | Q(productos__nombre__icontains=q)).distinct()
     pagina = Paginator(qs.order_by("nombre"), 12).get_page(request.GET.get("p"))
-    usadas = set(Emprendimiento.objects.filter(publicado=True).values_list("categoria", flat=True))
+    usadas = set(Emprendimiento.objects.filter(publicado=True, dueno__aprobado=True).values_list("categoria", flat=True))
     categorias = [(v, n, svg_icono(Emprendimiento.ICONO[v])) for v, n in Emprendimiento.Categoria.choices if v in usadas]
     return render(request, "emprendimientos/vitrina.html", {"pagina": pagina, "categoria": categoria, "q": q, "categorias": categorias})
 
 
 def vitrina_detalle(request, slug):
     emp = get_object_or_404(Emprendimiento.objects.select_related("dueno"), slug=slug)
-    if not emp.publicado and not emp.puede_editar(request.user):
+    if not (emp.publicado and emp.dueno.aprobado and emp.dueno.is_active) and not emp.puede_editar(request.user):
         raise PermissionDenied
     productos = emp.productos.filter(disponible=True)
-    otros = Emprendimiento.objects.filter(publicado=True, categoria=emp.categoria).exclude(pk=emp.pk)[:3]
+    otros = Emprendimiento.objects.filter(publicado=True, dueno__aprobado=True, categoria=emp.categoria).exclude(pk=emp.pk)[:3]
     return render(request, "emprendimientos/vitrina_detalle.html", {"emp": emp, "productos": productos, "otros": otros})

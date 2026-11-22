@@ -4,6 +4,9 @@
 {% block app %}
 {% with u=request.user %}
 
+{% if u.es_director and por_aprobar %}
+<a href="{% url 'panel:equipo' %}?estado=por_aprobar" class="aviso-revision aviso-revision--enlace">{% icono "users" %}<div><b>{{ por_aprobar }} cuenta{{ por_aprobar|pluralize }} nueva{{ por_aprobar|pluralize }} espera{{ por_aprobar|pluralize:"n" }} tu aprobación.</b> Revísala{{ por_aprobar|pluralize }} en Usuarios y equipo →</div></a>
+{% endif %}
 {% if u.es_director %}
 <section class="stats">
   {% for s in stats %}

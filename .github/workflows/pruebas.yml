@@ -1,0 +1,47 @@
+# Corre todas las pruebas en cada push y en cada pull request, con PostgreSQL y Redis reales.
+# Si algo falla, GitHub marca el commit en rojo y avisa por correo antes de que llegue a la plataforma.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fmu
+          POSTGRES_PASSWORD: fmu
+          POSTGRES_DB: manitas_unidas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fmu" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://fmu:fmu@localhost:5432/manitas_unidas
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: clave-solo-para-pruebas-en-github-actions-no-usar-en-produccion
+      DEBUG: "True"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Revisar la configuración
+        run: python manage.py check
+      - name: Migraciones al día
+        run: python manage.py makemigrations --check --dry-run
+      - name: Pruebas
+        run: python manage.py test --verbosity 2

@@ -18,3 +18,13 @@ def svg_icono(nombre, clase="ico"):
 @register.simple_tag
 def icono(nombre, clase="ico"):
     return svg_icono(nombre, clase)
+
+
+@register.simple_tag
+def trampa_antispam():
+    """Campos ocultos contra robots (ver apps/core/antispam.py)."""
+    from apps.core.antispam import CAMPO_TIEMPO, CAMPO_TRAMPA, ficha_tiempo
+    return format_html(
+        '<div class="campo-trampa" aria-hidden="true"><label>No llenes este campo <input type="text" name="{}" '
+        'tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="{}" value="{}">',
+        CAMPO_TRAMPA, CAMPO_TIEMPO, ficha_tiempo())

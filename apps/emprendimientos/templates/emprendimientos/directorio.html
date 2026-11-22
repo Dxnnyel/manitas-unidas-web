@@ -11,11 +11,11 @@
 
 <form class="herramientas herramientas--filtros" method="get">
   <input type="search" name="q" value="{{ f.q }}" placeholder="Buscar emprendimiento, persona o producto" aria-label="Buscar" class="buscar__campo">
-  <select name="categoria" aria-label="Categoría" onchange="this.form.submit()">
+  <select name="categoria" aria-label="Categoría" data-auto-enviar>
     <option value="">Todas las categorías</option>
     {% for v, n in categorias %}<option value="{{ v }}" {% if f.categoria == v %}selected{% endif %}>{{ n }}</option>{% endfor %}
   </select>
-  <select name="etapa" aria-label="Etapa" onchange="this.form.submit()">
+  <select name="etapa" aria-label="Etapa" data-auto-enviar>
     <option value="">Todas las etapas</option>
     {% for v, n in etapas %}<option value="{{ v }}" {% if f.etapa == v %}selected{% endif %}>{{ n }}</option>{% endfor %}
   </select>

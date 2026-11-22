@@ -15,7 +15,9 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
-from apps.core.models import Preinscripcion
+from apps.core import auditoria
+from apps.core.auditoria import Accion
+from apps.core.models import Preinscripcion, RegistroAuditoria
 from apps.cuentas.decorators import rol_requerido
 from apps.cuentas.forms import MiembroForm
 from apps.cuentas.models import Usuario
@@ -49,6 +51,7 @@ def inicio(request):
         ctx["preinscripciones_nuevas"] = Preinscripcion.objects.filter(estado=Preinscripcion.Estado.NUEVA)
         ctx["ultimas_preinscripciones"] = Preinscripcion.objects.all()[:5]
     if u.es_director:
+        ctx["por_aprobar"] = Usuario.objects.filter(aprobado=False, is_active=True).count()
         ctx["stats"] = [
             {"valor": Usuario.objects.filter(rol=R.EMPRENDEDOR, is_active=True).count(), "texto": "Emprendedores activos", "color": "naranja", "icono": "perfil"},
             {"valor": ctx["preinscripciones_nuevas"].count(), "texto": "Preinscripciones nuevas", "color": "verde", "icono": "calendario"},
@@ -77,6 +80,9 @@ def inicio(request):
 def equipo(request):
     qs = Usuario.objects.all()
     rol = request.GET.get("rol", "")
+    por_aprobar = request.GET.get("estado") == "por_aprobar"
+    if por_aprobar:
+        qs = qs.filter(aprobado=False, is_active=True)
     q = request.GET.get("q", "").strip()
     if rol:
         qs = qs.filter(rol=rol)
@@ -84,7 +90,9 @@ def equipo(request):
         qs = qs.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(email__icontains=q) | Q(telefono__icontains=q))
     pagina = Paginator(qs, 15).get_page(request.GET.get("p"))
     conteo = {r: Usuario.objects.filter(rol=r).count() for r, _ in R.choices}
-    return render(request, "panel/equipo.html", {"pagina": pagina, "rol": rol, "q": q, "roles": R.choices, "conteo": conteo})
+    pendientes = Usuario.objects.filter(aprobado=False, is_active=True).count()
+    return render(request, "panel/equipo.html", {"pagina": pagina, "rol": rol, "q": q, "roles": R.choices, "conteo": conteo,
+                                                 "por_aprobar": por_aprobar, "pendientes": pendientes})
 
 
 def _enviar_enlace_contrasena(request, usuario):
@@ -135,6 +143,7 @@ def miembro_crear(request):
             pre.estado = Preinscripcion.Estado.INSCRITA
             pre.save(update_fields=["estado"])
         _enviar_enlace_contrasena(request, usuario)
+        auditoria.registrar(request, Accion.CUENTA_CREADA, usuario, f"{usuario.email} · rol {usuario.get_rol_display()}")
         messages.success(request, f"Cuenta creada. Enviamos a {usuario.email} un enlace para que cree su contraseña.")
         return redirect("panel:equipo")
     return render(request, "panel/miembro_form.html", {"form": form, "titulo": "Nueva cuenta", "pre": pre})
@@ -143,12 +152,14 @@ def miembro_crear(request):
 @rol_requerido(R.DIRECTOR)
 def miembro_editar(request, pk):
     usuario = get_object_or_404(Usuario, pk=pk)
+    antes = {"rol": usuario.get_rol_display(), "activo": usuario.is_active, "correo": usuario.email}
     form = MiembroForm(request.POST or None, instance=usuario)
     if request.method == "POST" and form.is_valid():
         if usuario == request.user and (not form.cleaned_data["is_active"] or form.cleaned_data["rol"] != R.DIRECTOR):
             form.add_error(None, "No puedes desactivar tu propia cuenta ni quitarte el rol de director.")
         else:
             form.save()
+            _auditar_cambios(request, usuario, antes)
             messages.success(request, "Cambios guardados.")
             return redirect("panel:equipo")
     return render(request, "panel/miembro_form.html", {"form": form, "titulo": f"Editar · {usuario}", "usuario": usuario})
@@ -159,6 +170,7 @@ def miembro_editar(request, pk):
 def miembro_reenviar(request, pk):
     usuario = get_object_or_404(Usuario, pk=pk)
     _enviar_enlace_contrasena(request, usuario)
+    auditoria.registrar(request, Accion.INVITACION_REENVIADA, usuario, usuario.email)
     messages.success(request, f"Enviamos a {usuario.email} un enlace para crear su contraseña.")
     return redirect("panel:miembro_editar", pk=pk)
 
@@ -184,8 +196,10 @@ def preinscripcion_estado(request, pk):
     pre = get_object_or_404(Preinscripcion, pk=pk)
     nuevo = request.POST.get("estado")
     if nuevo in Preinscripcion.Estado.values:
+        anterior = pre.get_estado_display()
         pre.estado = nuevo
         pre.save(update_fields=["estado"])
+        auditoria.registrar(request, Accion.PREINSCRIPCION, pre.nombre, f"{anterior} → {pre.get_estado_display()}")
         messages.success(request, f"{pre.nombre}: ahora está como «{pre.get_estado_display()}».")
     return redirect(request.POST.get("next") or "panel:preinscripciones")
 
@@ -212,3 +226,54 @@ def impacto_pdf(request):
     resp = HttpResponse(calc.pdf(calc.calcular()), content_type="application/pdf")
     resp["Content-Disposition"] = 'inline; filename="informe_de_impacto.pdf"'
     return resp
+
+
+def _auditar_cambios(request, usuario, antes):
+    if antes["rol"] != usuario.get_rol_display():
+        auditoria.registrar(request, Accion.ROL_CAMBIADO, usuario, f"{antes['rol']} → {usuario.get_rol_display()}")
+    if antes["activo"] and not usuario.is_active:
+        auditoria.registrar(request, Accion.CUENTA_DESACTIVADA, usuario, usuario.email)
+    elif not antes["activo"] and usuario.is_active:
+        auditoria.registrar(request, Accion.CUENTA_REACTIVADA, usuario, usuario.email)
+    if antes["correo"] != usuario.email:
+        auditoria.registrar(request, Accion.CUENTA_EDITADA, usuario, f"correo {antes['correo']} → {usuario.email}")
+
+
+@rol_requerido(R.DIRECTOR)
+@require_POST
+def miembro_aprobar(request, pk):
+    """Aprueba una cuenta creada desde el registro público."""
+    usuario = get_object_or_404(Usuario, pk=pk)
+    if not usuario.aprobado:
+        usuario.aprobado = True
+        usuario.save(update_fields=["aprobado"])
+        auditoria.registrar(request, Accion.CUENTA_APROBADA, usuario, usuario.email)
+        messages.success(request, f"{usuario.first_name} ya puede escribir en la comunidad y publicar en la vitrina.")
+    return redirect(request.POST.get("volver") or "panel:equipo")
+
+
+@rol_requerido(R.DIRECTOR)
+def auditoria_lista(request):
+    qs = RegistroAuditoria.objects.select_related("actor")
+    accion = request.GET.get("accion", "")
+    q = request.GET.get("q", "").strip()
+    if accion:
+        qs = qs.filter(accion=accion)
+    if q:
+        qs = qs.filter(Q(actor_nombre__icontains=q) | Q(objeto__icontains=q) | Q(detalle__icontains=q))
+    pagina = Paginator(qs, 30).get_page(request.GET.get("p"))
+    return render(request, "panel/auditoria.html", {"pagina": pagina, "accion": accion, "q": q,
+                                                    "acciones": RegistroAuditoria.Accion.choices})
+
+
+@rol_requerido(R.DIRECTOR)
+@require_POST
+def miembro_quitar_dos_pasos(request, pk):
+    """Para quien perdió el celular: la dirección le quita la verificación en dos pasos."""
+    usuario = get_object_or_404(Usuario, pk=pk)
+    if usuario.dos_pasos_activo:
+        usuario.dos_pasos_activo, usuario.dos_pasos_secreto = False, ""
+        usuario.save(update_fields=["dos_pasos_activo", "dos_pasos_secreto"])
+        auditoria.registrar(request, Accion.DOS_PASOS, usuario, "Desactivada por la dirección")
+        messages.info(request, f"Se desactivó la verificación en dos pasos de {usuario.first_name}.")
+    return redirect("panel:miembro_editar", pk=pk)

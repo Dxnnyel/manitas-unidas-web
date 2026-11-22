@@ -41,6 +41,20 @@
       {% csrf_token %}
       <button type="submit" class="boton boton--borde boton--chico">Reenviar enlace de contraseña</button>
     </form>
+    {% if not usuario.aprobado %}
+    <form method="post" action="{% url 'panel:miembro_aprobar' usuario.pk %}" style="margin-top:.6rem">
+      {% csrf_token %}<input type="hidden" name="volver" value="{% url 'panel:miembro_editar' usuario.pk %}">
+      <button type="submit" class="boton boton--verde boton--chico">Aprobar cuenta</button>
+      <p class="tenue">Se registró desde la página pública. Al aprobarla podrá escribir en la comunidad y aparecer en la vitrina.</p>
+    </form>
+    {% endif %}
+    {% if usuario.dos_pasos_activo %}
+    <form method="post" action="{% url 'panel:miembro_quitar_dos_pasos' usuario.pk %}" style="margin-top:.6rem">
+      {% csrf_token %}
+      <button type="submit" class="boton boton--borde boton--chico">Quitar verificación en dos pasos</button>
+      <p class="tenue">Úsalo solo si la persona perdió su celular. Podrá activarla de nuevo desde su perfil.</p>
+    </form>
+    {% endif %}
     {% endif %}
   </aside>
 </div>

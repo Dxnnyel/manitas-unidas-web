@@ -56,7 +56,9 @@ class RegistroEmprendedorForm(UserCreationForm):
 
     def save(self, commit=True):
         u = super().save(commit=False)
+        from django.conf import settings
         u.rol = Usuario.Rol.EMPRENDEDOR
+        u.aprobado = not settings.REGISTRO_REQUIERE_APROBACION
         u.acepta_datos = True
         u.fecha_autorizacion = timezone.now()
         if commit:

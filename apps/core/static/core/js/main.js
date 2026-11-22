@@ -64,3 +64,13 @@ if (!window.__fmuGuardaEnvio) {
     }, { once: true });
   });
 }
+
+
+// Sin JavaScript dentro del HTML (lo exige la política de seguridad CSP):
+// <select data-auto-enviar> envía su formulario al cambiar; <input data-filtrar-personas> filtra la lista de al lado.
+document.addEventListener("change", (e) => { if (e.target.matches?.("[data-auto-enviar]")) e.target.form?.requestSubmit(); });
+document.addEventListener("input", (e) => {
+  if (!e.target.matches?.("[data-filtrar-personas]")) return;
+  const t = e.target.value.toLowerCase();
+  e.target.parentElement.querySelectorAll(".check-persona").forEach((l) => (l.hidden = !l.textContent.toLowerCase().includes(t)));
+});

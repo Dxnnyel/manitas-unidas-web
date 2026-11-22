@@ -29,6 +29,7 @@
       {% if u.es_director or u.rol == "mentor" %}<a href="{% url 'panel:impacto' %}" class="{% if url == 'impacto' %}activo{% endif %}">{% include "core/_icono.html" with nombre="escudo" %}Impacto</a>{% endif %}
       {% if u.es_director or u.rol == "mentor" %}<a href="{% url 'panel:preinscripciones' %}" class="{% if 'preinscripcion' in url %}activo{% endif %}">{% include "core/_icono.html" with nombre="megafono" %}Preinscripciones</a>{% endif %}
       {% if u.es_director %}<a href="{% url 'panel:equipo' %}" class="{% if url == 'equipo' or 'miembro' in url %}activo{% endif %}">{% include "core/_icono.html" with nombre="corazon" %}Usuarios y equipo</a>{% endif %}
+      {% if u.es_director %}<a href="{% url 'panel:auditoria' %}" class="{% if url == 'auditoria' %}activo{% endif %}">{% include "core/_icono.html" with nombre="escudo" %}Auditoría</a>{% endif %}
       {% if u.es_director or u.rol == "contador" %}<a href="{% url 'finanzas:tablero' %}" class="{% if request.resolver_match.app_name == 'finanzas' %}activo{% endif %}">{% include "core/_icono.html" with nombre="moneda" %}Finanzas</a>{% endif %}
       {% endif %}
     </nav>
@@ -68,6 +69,7 @@
 
     <main class="app__contenido">
       {% if messages %}<div class="mensajes">{% for m in messages %}<div class="alerta alerta--{{ m.tags|default:'info' }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
+      {% if not request.user.aprobado %}<div class="aviso-revision" role="status">{% icono "hourglass" %}<div><b>Tu cuenta está en revisión.</b> La fundación la aprobará pronto. Mientras tanto puedes completar tu perfil, registrar tu emprendimiento, inscribirte a talleres, pedir ayuda por videollamada y escribirle al equipo. Cuando te aprueben podrás escribir en la comunidad y tu emprendimiento aparecerá en la vitrina.</div></div>{% endif %}
       {% block app %}{% endblock %}
     </main>
   </div>

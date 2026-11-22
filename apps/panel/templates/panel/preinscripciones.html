@@ -29,7 +29,7 @@
     <div class="pre__acciones">
       <form method="post" action="{% url 'panel:preinscripcion_estado' p.pk %}" class="pre__estado">
         {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <select name="estado" aria-label="Cambiar estado" onchange="this.form.submit()">
+        <select name="estado" aria-label="Cambiar estado" data-auto-enviar>
           {% for valor, nombre in estados %}<option value="{{ valor }}" {% if p.estado == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
         </select>
       </form>

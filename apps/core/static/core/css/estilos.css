@@ -495,3 +495,5 @@ h3 .ico, h2.titulo-bloque .ico { color: var(--naranja); }
   .cupo__barra { flex: 1 1 100%; max-width: none; }
   .cupo small { white-space: normal; }
 }
+/* Trampa anti-robots: invisible para las personas (no usar display:none, algunos robots lo detectan) */
+.campo-trampa { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }

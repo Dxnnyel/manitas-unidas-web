@@ -8,7 +8,7 @@
   <a class="boton boton--naranja boton--ancho" href="{% url 'cuentas:recuperar' %}">Pedir otro enlace</a>
 {% else %}
 <form method="post" novalidate>
-  {% csrf_token %}
+  {% csrf_token %}{% trampa_antispam %}
   {% if form.non_field_errors %}<div class="alerta alerta--error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
   {% for campo in form %}{% include "core/_campo.html" with campo=campo %}{% endfor %}
   <button class="boton boton--naranja boton--ancho" type="submit">{{ boton }}</button>

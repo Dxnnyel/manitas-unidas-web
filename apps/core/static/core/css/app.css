@@ -796,3 +796,22 @@
   .stat p { font-size: .82rem; }
   .pestanas { flex-wrap: wrap; }
 }
+
+/* Aprobación de cuentas y auditoría */
+.boton--verde { background: var(--verde); color: #fff; } .boton--verde:hover { background: var(--verde-osc); }
+.en-linea { display: inline; }
+.filtro--alerta { border-color: var(--naranja) !important; color: var(--naranja-osc) !important; }
+.filtro--alerta em { background: var(--naranja) !important; color: #fff !important; }
+.aviso-revision { display: flex; gap: .8rem; align-items: flex-start; background: #FFF4E5; border: 1px solid #FFD8A8; color: #7A3E00;
+  border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 1.2rem; font-size: .92rem; line-height: 1.5; }
+.aviso-revision .ico { width: 1.4em; height: 1.4em; color: var(--naranja); margin-top: .1rem; flex-shrink: 0; }
+.tabla--auditoria td { vertical-align: top; font-size: .88rem; }
+.tabla--auditoria small { color: var(--gris); display: block; }
+/* Verificación en dos pasos */
+.qr-2fa { width: 200px; max-width: 100%; margin: 1rem 0; background: #fff; padding: .5rem; border-radius: 12px; border: 1px solid #EEE7DD; }
+.qr-2fa svg { width: 100%; height: auto; display: block; }
+.clave-2fa { font-size: .95rem; letter-spacing: .08em; background: #F6F0E8; padding: .2rem .5rem; border-radius: 6px; word-break: break-all; }
+.campo-codigo { font-size: 1.4rem !important; letter-spacing: .3em; text-align: center; max-width: 220px; }
+.pasos-2fa { padding-left: 1.2rem; line-height: 1.6; }
+.enlace-boton { background: none; border: 0; color: var(--verde); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.aviso-revision--enlace { text-decoration: none; transition: transform .15s; } .aviso-revision--enlace:hover { transform: translateY(-1px); }

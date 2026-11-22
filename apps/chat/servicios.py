@@ -9,6 +9,7 @@ from .models import Conversacion, Mensaje, Participacion
 
 MAX_LARGO = 2000
 MAX_MENSAJES_10S = 8  # protección básica contra spam
+MAX_MENSAJES_MINUTO = 30
 
 
 class ErrorChat(Exception):
@@ -50,6 +51,10 @@ def enviar_mensaje(usuario, conversacion_id, texto):
     recientes = Mensaje.objects.filter(autor=usuario, creado__gte=timezone.now() - timedelta(seconds=10)).count()
     if recientes >= MAX_MENSAJES_10S:
         raise ErrorChat("Estás enviando mensajes muy rápido. Espera unos segundos.")
+    if Mensaje.objects.filter(autor=usuario, creado__gte=timezone.now() - timedelta(minutes=1)).count() >= MAX_MENSAJES_MINUTO:
+        raise ErrorChat("Enviaste muchos mensajes en el último minuto. Espera un momento.")
+    if not usuario.aprobado and not (conv.tipo == Conversacion.Tipo.DIRECTA and conv.otro(usuario) and conv.otro(usuario).es_equipo):
+        raise ErrorChat("Tu cuenta está en revisión: por ahora solo puedes escribirle al equipo de la fundación.")
 
     if conv.tipo == Conversacion.Tipo.COMUNIDAD:
         Participacion.objects.get_or_create(conversacion=conv, usuario=usuario)
@@ -68,6 +73,9 @@ def eliminar_mensaje(usuario, mensaje_id):
         raise ErrorChat("No puedes eliminar este mensaje.")
     msj.eliminado, msj.eliminado_por = True, usuario
     msj.save(update_fields=["eliminado", "eliminado_por"])
+    if msj.autor_id != usuario.id:  # moderación: queda en la auditoría con el texto original
+        from apps.core.auditoria import Accion, registrar
+        registrar(None, Accion.MENSAJE_RETIRADO, f"{msj.autor} en «{conv.titulo_para(usuario)}»", msj.texto[:500], actor=usuario)
     difundir(conv, {"type": "chat.eliminado", "mensaje": msj.como_dict()})
     return msj
 

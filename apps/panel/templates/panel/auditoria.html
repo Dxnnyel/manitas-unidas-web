@@ -1,0 +1,33 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block encabezado %}<h1>Auditoría</h1><p>Quién hizo qué y cuándo en las acciones sensibles. Este registro no se puede editar ni borrar.</p>{% endblock %}
+{% block app %}
+<div class="herramientas">
+  <form class="buscar" method="get" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-left:0">
+    <select name="accion" aria-label="Tipo de acción" data-auto-enviar>
+      <option value="">Todas las acciones</option>
+      {% for v, n in acciones %}<option value="{{ v }}" {% if accion == v %}selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar persona o detalle" aria-label="Buscar">
+  </form>
+</div>
+<div class="tarjeta tarjeta--tabla">
+  <table class="tabla tabla--auditoria">
+    <thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Sobre qué</th><th>Detalle</th></tr></thead>
+    <tbody>
+    {% for r in pagina %}
+      <tr>
+        <td>{{ r.creado|date:"j M Y" }}<small>{{ r.creado|time:"g:i A"|lower }}</small></td>
+        <td><b>{{ r.actor_nombre }}</b>{% if r.ip %}<small>IP {{ r.ip }}</small>{% endif %}</td>
+        <td>{{ r.get_accion_display }}</td>
+        <td>{{ r.objeto|default:"—" }}</td>
+        <td>{{ r.detalle|default:"—" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5"><div class="vacio"><span>{% icono "shield" %}</span><p>Todavía no hay acciones registradas.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "panel/_paginacion.html" %}
+{% endblock %}

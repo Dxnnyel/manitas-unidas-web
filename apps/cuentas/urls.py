@@ -14,6 +14,8 @@ urlpatterns = [
     path("registro/", views.registro, name="registro"),
     path("perfil/", views.perfil, name="perfil"),
     path("disponibilidad/", views.cambiar_disponibilidad, name="disponibilidad"),
+    path("dos-pasos/", views.dos_pasos_configurar, name="dos_pasos"),
+    path("dos-pasos/verificar/", views.dos_pasos_verificar, name="dos_pasos_verificar"),
 
     path("contrasena/cambiar/", auth_views.PasswordChangeView.as_view(
         template_name="cuentas/form_simple.html",
@@ -22,7 +24,7 @@ urlpatterns = [
     ), name="cambiar_contrasena"),
 
     # Recuperar contraseña por correo
-    path("contrasena/recuperar/", auth_views.PasswordResetView.as_view(
+    path("contrasena/recuperar/", views.RecuperarView.as_view(
         form_class=RecuperarForm,
         template_name="cuentas/form_simple.html",
         email_template_name="cuentas/correo_recuperar.txt",

@@ -31,6 +31,7 @@
       <dt>Miembro desde</dt><dd>{{ u.date_joined|date:"j \d\e F \d\e Y" }}</dd>
     </dl>
     <a href="{% url 'cuentas:cambiar_contrasena' %}" class="boton boton--borde boton--chico">Cambiar contraseña</a>
+    {% if u.es_equipo %}<a href="{% url 'cuentas:dos_pasos' %}" class="boton boton--borde boton--chico">{% icono "shield" %} Verificación en dos pasos{% if u.dos_pasos_activo %} · activa{% endif %}</a>{% endif %}
     <p class="tenue">{% icono "lock" %} Tus datos están protegidos según la Ley 1581 de 2012. Para pedir que los eliminemos escribe a {{ fmu.correo }}.</p>
   </aside>
 </div>

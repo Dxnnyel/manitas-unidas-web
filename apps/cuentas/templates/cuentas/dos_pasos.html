@@ -1,0 +1,41 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Verificación en dos pasos{% endblock %}
+{% block encabezado %}<h1>Verificación en dos pasos</h1><p><a href="{% url 'cuentas:perfil' %}" class="enlace">← Volver a mi perfil</a></p>{% endblock %}
+{% block app %}
+<div class="rejilla rejilla--form">
+  <div class="tarjeta">
+    {% if activo %}
+      <h3>{% icono "shield" %} Está activada</h3>
+      <p>Cada vez que ingreses, después de la contraseña te pediremos el código de 6 dígitos de tu aplicación.</p>
+      <form method="post" class="formulario-app">
+        {% csrf_token %}<input type="hidden" name="accion" value="desactivar">
+        {% if error %}<div class="alerta alerta--error">{{ error }}</div>{% endif %}
+        <div class="campo"><label for="codigo">Para desactivarla, escribe un código actual</label>
+          <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" required class="campo-codigo"></div>
+        <button class="boton boton--borde" type="submit">Desactivar</button>
+      </form>
+    {% else %}
+      <h3>Protege tu cuenta con un código en tu celular</h3>
+      <ol class="pasos-2fa">
+        <li>Instala una aplicación de autenticación gratuita: <b>Google Authenticator</b> o <b>Microsoft Authenticator</b>.</li>
+        <li>En la aplicación toca <b>+</b> y escanea este código QR.</li>
+        <li>Escribe abajo el código de 6 dígitos que aparece y pulsa <b>Activar</b>.</li>
+      </ol>
+      <div class="qr-2fa">{{ qr }}</div>
+      <p class="tenue">¿No puedes escanear? Escribe esta clave en la aplicación: <code class="clave-2fa">{{ secreto }}</code></p>
+      <form method="post" class="formulario-app">
+        {% csrf_token %}<input type="hidden" name="accion" value="activar">
+        {% if error %}<div class="alerta alerta--error">{{ error }}</div>{% endif %}
+        <div class="campo"><label for="codigo">Código de la aplicación</label>
+          <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" required class="campo-codigo"></div>
+        <button class="boton boton--naranja" type="submit">Activar</button>
+      </form>
+    {% endif %}
+  </div>
+  <aside class="tarjeta tarjeta--ayuda consejos">
+    <h3>{% icono "lightbulb" %} ¿Por qué activarla?</h3>
+    <p>Aunque alguien descubra tu contraseña, no podrá entrar sin tu celular. Es muy recomendable para la Directora y el Contador, que manejan dinero y datos personales.</p>
+    <p class="tenue">Si cambias de celular, desactívala antes y vuelve a activarla en el nuevo.</p>
+  </aside>
+</div>
+{% endblock %}

@@ -244,7 +244,7 @@
     </div>
 
     <form method="post" action="{% url 'core:inicio' %}#unete" class="formulario revelar" novalidate>
-      {% csrf_token %}
+      {% csrf_token %}{% trampa_antispam %}
       {% if messages %}
         {% for m in messages %}<div class="alerta alerta--exito" role="status">{% icono "circle-check" %} {{ m }}</div>{% endfor %}
       {% endif %}

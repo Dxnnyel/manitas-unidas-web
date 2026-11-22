@@ -17,6 +17,9 @@ class AppConsumer(AsyncJsonWebsocketConsumer):
         if not user or not user.is_authenticated or not user.is_active:
             await self.close(code=4401)
             return
+        if self.scope.get("session", {}).get("dos_pasos_pendiente"):  # falta el código de verificación
+            await self.close(code=4401)
+            return
         self.user = user
         self.grupos = [servicios.grupo_usuario(user.pk), servicios.GRUPO_COMUNIDAD]
         if user.es_equipo:

@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.core import auditoria
 from apps.cuentas.decorators import rol_requerido
 
 from . import reportes
@@ -67,6 +68,7 @@ def crear(request, tipo):
         m = form.save(commit=False)
         m.registrado_por = request.user
         m.save()
+        auditoria.registrar(request, auditoria.Accion.MOVIMIENTO_CREADO, m.numero, f"{m.get_categoria_display()} · {reportes.pesos(m.monto)} · {m.concepto}")
         messages.success(request, f"{m.get_tipo_display()} {m.numero} registrado por {reportes.pesos(m.monto)}.")
         if "otro" in request.POST:
             return redirect("finanzas:crear", tipo=tipo)
@@ -87,8 +89,12 @@ def editar(request, pk):
         messages.error(request, "Un movimiento anulado no se puede editar.")
         return redirect("finanzas:detalle", pk=pk)
     form = MovimientoForm(request.POST or None, request.FILES or None, instance=m, tipo=m.tipo)
+    antes = f"{reportes.pesos(m.monto)} · {m.get_categoria_display()} · {m.fecha:%Y-%m-%d} · {m.concepto}"
     if request.method == "POST" and form.is_valid():
         form.save()
+        despues = f"{reportes.pesos(m.monto)} · {m.get_categoria_display()} · {m.fecha:%Y-%m-%d} · {m.concepto}"
+        if antes != despues:
+            auditoria.registrar(request, auditoria.Accion.MOVIMIENTO_EDITADO, m.numero, f"Antes: {antes}\nDespués: {despues}")
         messages.success(request, "Movimiento actualizado.")
         return redirect("finanzas:detalle", pk=pk)
     return render(request, "finanzas/form_movimiento.html", {"form": form, "tipo": m.tipo, "m": m})
@@ -104,6 +110,7 @@ def anular(request, pk):
         return redirect("finanzas:detalle", pk=pk)
     m.anulado, m.motivo_anulacion, m.anulado_por, m.anulado_en = True, motivo[:200], request.user, timezone.now()
     m.save(update_fields=["anulado", "motivo_anulacion", "anulado_por", "anulado_en"])
+    auditoria.registrar(request, auditoria.Accion.MOVIMIENTO_ANULADO, m.numero, f"{reportes.pesos(m.monto)} · motivo: {m.motivo_anulacion}")
     messages.info(request, f"{m.numero} quedó anulado. No se borra: queda en el historial.")
     return redirect("finanzas:detalle", pk=pk)
 

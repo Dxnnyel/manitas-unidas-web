@@ -117,6 +117,8 @@ def cancelar_taller(request, slug):
     t = _gestionable(request, slug)
     t.cancelado = not t.cancelado
     t.save(update_fields=["cancelado"])
+    from apps.core.auditoria import Accion, registrar
+    registrar(request, Accion.TALLER_CANCELADO, t.titulo, "Cancelado" if t.cancelado else "Reactivado")
     if t.cancelado:
         for uid in t.inscripciones.exclude(estado=E.CANCELADA).values_list("usuario_id", flat=True):
             servicios._evento(servicios.grupo_usuario(uid), "taller_cancelado", servicios._datos(t))

@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.emprendimientos.models import Emprendimiento
 from apps.talleres.models import Taller
 
+from . import antispam
 from .forms import PreinscripcionForm
 
 PROGRAMAS = [
@@ -37,7 +38,13 @@ VALORES = ["Solidaridad", "Compromiso", "Inclusión", "Respeto", "Innovación", 
 def inicio(request):
     if request.method == "POST":
         form = PreinscripcionForm(request.POST)
-        if form.is_valid():
+        if antispam.es_robot(request):
+            # A un robot no se le avisa: ve el mismo mensaje de éxito, pero no se guarda nada
+            messages.success(request, "¡Gracias! Recibimos tu inscripción. Pronto te escribiremos.")
+            return redirect("/#unete")
+        if antispam.limite_superado(f"preinscripcion:{antispam.ip_de(request)}", 5, 3600):
+            form.add_error(None, "Recibimos varias inscripciones desde esta conexión. Intenta de nuevo en una hora.")
+        elif form.is_valid():
             pre = form.save()
             messages.success(
                 request,
@@ -55,7 +62,7 @@ def inicio(request):
         "fmu": settings.FUNDACION,
         "proximos_talleres": Taller.objects.filter(publicado=True, cancelado=False, inicio__gte=timezone.now()).annotate(
             n_inscritos=Count("inscripciones", filter=Q(inscripciones__estado="inscrito"))).select_related("facilitador")[:3],
-        "destacados": Emprendimiento.objects.filter(publicado=True, dueno__is_active=True).annotate(n=Count("productos")).order_by("-actualizado")[:6],
+        "destacados": Emprendimiento.objects.filter(publicado=True, dueno__is_active=True, dueno__aprobado=True).annotate(n=Count("productos")).order_by("-actualizado")[:6],
     })
 
 

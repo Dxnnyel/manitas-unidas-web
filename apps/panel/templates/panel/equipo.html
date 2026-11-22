@@ -4,7 +4,8 @@
 {% block app %}
 <div class="herramientas">
   <div class="filtros">
-    <a href="?" class="filtro {% if not rol %}activo{% endif %}">Todos</a>
+    <a href="?" class="filtro {% if not rol and not por_aprobar %}activo{% endif %}">Todos</a>
+    {% if pendientes %}<a href="?estado=por_aprobar" class="filtro filtro--alerta {% if por_aprobar %}activo{% endif %}">Por aprobar <em>{{ pendientes }}</em></a>{% endif %}
     {% for valor, nombre in roles %}
       <a href="?rol={{ valor }}" class="filtro {% if rol == valor %}activo{% endif %}">{{ nombre }} <em>{% for k, v in conteo.items %}{% if k == valor %}{{ v }}{% endif %}{% endfor %}</em></a>
     {% endfor %}
@@ -25,8 +26,8 @@
         <td><div class="persona">{% if m.foto %}<img src="{{ m.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--{% if m.es_equipo %}verde{% else %}naranja{% endif %}">{{ m.iniciales }}</span>{% endif %}<div><b>{{ m }}</b><small>{{ m.email }}</small></div></div></td>
         <td><span class="chip chip--rol-{{ m.rol }}">{{ m.get_rol_display }}</span></td>
         <td>{{ m.telefono|default:"—" }}</td>
-        <td>{% if not m.is_active %}<span class="chip chip--descartada">Inactiva</span>{% elif not m.has_usable_password %}<span class="chip chip--nueva">Invitación enviada</span>{% else %}<span class="chip chip--inscrita">Activa</span>{% endif %}</td>
-        <td class="derecha"><a href="{% url 'panel:miembro_editar' m.pk %}" class="enlace">Editar</a></td>
+        <td>{% if m.is_active and not m.aprobado %}<span class="chip chip--nueva">Por aprobar</span>{% elif not m.is_active %}<span class="chip chip--descartada">Inactiva</span>{% elif not m.has_usable_password %}<span class="chip chip--nueva">Invitación enviada</span>{% else %}<span class="chip chip--inscrita">Activa</span>{% endif %}</td>
+        <td class="derecha">{% if m.is_active and not m.aprobado %}<form method="post" action="{% url 'panel:miembro_aprobar' m.pk %}" class="en-linea">{% csrf_token %}<input type="hidden" name="volver" value="{{ request.get_full_path }}"><button class="boton boton--verde boton--chico" type="submit">Aprobar</button></form> {% endif %}<a href="{% url 'panel:miembro_editar' m.pk %}" class="enlace">Editar</a></td>
       </tr>
     {% empty %}
       <tr><td colspan="5"><div class="vacio"><span>{% icono "search" %}</span><p>No encontramos personas con ese filtro.</p></div></td></tr>

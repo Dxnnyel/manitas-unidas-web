@@ -205,3 +205,16 @@ Para restaurar en un servidor nuevo: `python manage.py migrate` y luego
 - Permisos por rol en cada pantalla; los soportes contables están en una carpeta privada que nunca se publica.
 - Protección CSRF, contra clickjacking y contra la inyección de código en el chat.
 - Los errores de servidor llegan por correo a `ADMINS`.
+
+## Seguridad adicional (noviembre 2026)
+
+| Qué | Cómo funciona | Variable para ajustarlo |
+|---|---|---|
+| Anti-robots en formularios públicos | Trampa invisible + tiempo mínimo de 3 s + máximo 5 envíos por hora por conexión (preinscripción, registro, recuperar contraseña) | `ANTISPAM_ACTIVO` (True) |
+| Aprobación de cuentas nuevas | Quien se registra solo queda "en revisión": puede escribirle al equipo, pero no a la comunidad, y su emprendimiento no sale en la vitrina hasta que la Directora lo aprueba en **Usuarios y equipo → Por aprobar** | `REGISTRO_REQUIERE_APROBACION` (True) |
+| Límite del chat | 8 mensajes cada 10 s y 30 por minuto por persona | — |
+| Sesiones cortas | Directora y Contador: la sesión se cierra tras 2 h sin uso (los demás, 2 semanas) | `SESION_SENSIBLE_SEGUNDOS` (7200) |
+| Verificación en dos pasos | Opcional para el equipo, en **Mi perfil**. Si alguien pierde el celular: la Directora la quita desde su cuenta, o en la consola `python manage.py quitar_dos_pasos correo@...` | — |
+| Auditoría | **Auditoría** (solo Directora): cambios de rol, cuentas, aprobaciones, movimientos financieros, mensajes retirados, bloqueos de ingreso | — |
+| Política de contenido (CSP) y permisos | El navegador solo ejecuta scripts de la propia plataforma; cámara y micrófono solo para ella | — |
+| Pruebas automáticas | `.github/workflows/pruebas.yml`: en cada `git push` GitHub corre las 100 pruebas con PostgreSQL y Redis | — |
