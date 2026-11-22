@@ -81,7 +81,9 @@
     const terminar = () => { document.getElementById("formFinalizar")?.requestSubmit(); };
 
     if (cargando) setTimeout(() => { if (!cargando.hidden) cargando.classList.add("cargando--error"); }, 15000);
-    if (datos && datos.proveedor === "jitsi") {
+    if (datos && datos.proveedor === "jitsi" && datos.modo === "pestana") {
+      // La sala se abre en su propia pestaña con el botón de la página (sin límite de 5 minutos)
+    } else if (datos && datos.proveedor === "jitsi") {
       const s = document.createElement("script");
       s.src = `https://${datos.dominio}/external_api.js`;
       s.onload = () => {

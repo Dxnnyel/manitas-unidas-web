@@ -148,8 +148,17 @@ LOGIN_MAX_INTENTOS = int(os.getenv("LOGIN_MAX_INTENTOS", "5"))
 
 # --- Videollamadas ---
 # "jitsi" (sin llaves, por defecto) o "daily" (requiere DAILY_API_KEY). Ver apps/videollamadas/proveedores.py
-VIDEO_PROVEEDOR = os.getenv("VIDEO_PROVEEDOR", "jitsi")
+VIDEO_PROVEEDOR = os.getenv("VIDEO_PROVEEDOR", "propio")  # "propio" (WebRTC dentro de la plataforma), "jitsi" o "daily"
+# Servidores ICE para la videollamada propia. STUN es gratis y suficiente en la mayoría de redes; un TURN
+# (opcional) ayuda cuando los dos están detrás de redes muy cerradas (algunas empresas o datos móviles).
+ICE_SERVERS = [{"urls": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"]}]
+if os.getenv("TURN_URLS"):
+    ICE_SERVERS.append({"urls": [u.strip() for u in os.getenv("TURN_URLS").split(",") if u.strip()],
+                        "username": os.getenv("TURN_USUARIO", ""), "credential": os.getenv("TURN_CLAVE", "")})
 JITSI_DOMINIO = os.getenv("JITSI_DOMINIO", "meet.jit.si")
+# meet.jit.si corta a los 5 min las llamadas incrustadas en otra página; abierta en su propia pestaña no tiene ese límite.
+# "pestana" (por defecto con meet.jit.si) o "incrustado" (para JaaS o un Jitsi propio de la fundación).
+JITSI_MODO = os.getenv("JITSI_MODO", "pestana" if JITSI_DOMINIO == "meet.jit.si" else "incrustado")
 DAILY_API_KEY = os.getenv("DAILY_API_KEY", "")
 
 # --- Correo ---

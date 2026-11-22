@@ -714,3 +714,62 @@
 .burbuja__retirado { font-style: italic; opacity: .75; display: flex; align-items: center; gap: .3em; }
 .lista-asistencia__hora .ico { width: 1.1em; height: 1.1em; }
 .finanzas-menu a .ico, .pestanas a .ico { width: 1.1em; height: 1.1em; margin-right: .2em; vertical-align: -.2em; }
+
+/* Videollamada en pestaña aparte (Jitsi público) */
+.sala-externa { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1rem; padding: 2.5rem 1.5rem; color: #fff; }
+.sala-externa h2 { margin: .5rem 0 0; font-size: 1.6rem; }
+.sala-externa p { max-width: 34rem; opacity: .85; margin: 0; }
+.sala-externa .boton--grande { font-size: 1.1rem; padding: 1rem 2rem; }
+.sala-externa .boton .ico { width: 1.2em; height: 1.2em; }
+.sala-externa__pasos { text-align: left; max-width: 34rem; opacity: .8; font-size: .92rem; line-height: 1.5; margin: .5rem 0 0; padding-left: 1.2rem; }
+
+/* ---------- Videollamada propia (WebRTC) ---------- */
+.rtc { position: relative; width: 100%; height: 100%; min-height: 420px; background: #0F1A0C; border-radius: inherit; overflow: hidden; }
+.rtc__remoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0F1A0C; }
+.rtc--pantalla-remota .rtc__remoto { object-fit: contain; }
+.rtc__local { position: absolute; right: 1rem; top: 1rem; width: 26%; max-width: 220px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px;
+  border: 2px solid rgba(255,255,255,.7); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); background: #1E2B1A; transform: scaleX(-1); z-index: 2; }
+.rtc--pantalla .rtc__local, .rtc--trasera .rtc__local { transform: none; }
+.rtc--sin-camara-local .rtc__local { opacity: .25; }
+.rtc__aviso { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem;
+  text-align: center; color: #fff; padding: 2rem; background: radial-gradient(circle at 50% 40%, #2A4A1E, #0F1A0C 70%); z-index: 1; }
+.rtc__aviso p { font-size: 1.15rem; font-weight: 600; margin: .4rem 0 0; }
+.rtc__aviso small { opacity: .75; max-width: 30rem; }
+.rtc__aviso .avatar { width: 96px; height: 96px; font-size: 2rem; box-shadow: 0 0 0 10px rgba(240,127,34,.18); animation: latidoNaranja 2s infinite; }
+.rtc--sin-camara-remota .rtc__remoto { opacity: 0; }
+.rtc__nombre { position: absolute; left: 1rem; bottom: 5.4rem; background: rgba(0,0,0,.45); color: #fff; padding: .3rem .8rem; border-radius: 999px; font-size: .85rem; z-index: 2; }
+.rtc--sin-mic-remoto .rtc__nombre::after { content: " · micrófono apagado"; opacity: .8; }
+.rtc__calidad { position: absolute; left: 1rem; top: 1rem; background: rgba(0,0,0,.45); color: #fff; padding: .25rem .7rem; border-radius: 999px; font-size: .75rem; z-index: 2; }
+.rtc__calidad::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .4rem; background: #7ED957; }
+.rtc__calidad[data-nivel="regular"]::before { background: #FFC14D; }
+.rtc__calidad[data-nivel="lenta"]::before { background: #FF6B5B; }
+.rtc__controles { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); display: flex; gap: .7rem; padding: .55rem .8rem;
+  background: rgba(15,26,12,.72); backdrop-filter: blur(8px); border-radius: 999px; z-index: 3; }
+.rtc__btn { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(255,255,255,.14); transition: background .2s, transform .1s; position: relative; }
+.rtc__btn:hover { background: rgba(255,255,255,.24); } .rtc__btn:active { transform: scale(.94); }
+.rtc__btn:disabled { opacity: .4; cursor: not-allowed; }
+.rtc__btn .ico { width: 22px; height: 22px; }
+.rtc__off { display: none; }
+.rtc__btn[aria-pressed="false"] { background: #fff; color: #B42318; }
+.rtc__btn[aria-pressed="false"] > .ico { display: none; }
+.rtc__btn[aria-pressed="false"] .rtc__off { display: grid; }
+.rtc__btn--pantalla[aria-pressed="false"] { background: rgba(255,255,255,.14); color: #fff; }
+.rtc__btn--pantalla[aria-pressed="false"] > .ico { display: block; }
+.rtc__btn--pantalla[aria-pressed="true"] { background: var(--naranja); }
+.rtc__btn--colgar { background: #D92D20; } .rtc__btn--colgar:hover { background: #B42318; }
+@media (max-width: 720px) {
+  .rtc { min-height: 70vh; }
+  .rtc__local { width: 32%; right: .7rem; top: .7rem; }
+  .rtc__btn { width: 48px; height: 48px; }
+}
+.rtc [hidden] { display: none !important; }
+.rtc__sonido { position: absolute; left: 50%; top: 1rem; transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: .45rem;
+  border: 0; border-radius: 999px; padding: .6rem 1.1rem; background: var(--naranja); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(240,127,34,.9); animation: latidoNaranja 1.8s infinite; }
+.rtc__sonido .ico { width: 1.1em; height: 1.1em; }
+@media (max-width: 720px) {
+  .sala__video:has(.rtc) { height: 72vh; }
+  .rtc { min-height: 0; height: 100%; }
+  .rtc__sonido { top: auto; bottom: 5.2rem; }
+  .rtc__nombre { bottom: 5rem; }
+}

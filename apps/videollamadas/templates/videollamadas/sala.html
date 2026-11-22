@@ -9,6 +9,38 @@
     {% if sol.estado == "aceptada" %}
       {% if error %}
       <div class="cargando cargando--error"><span>{% icono "triangle-alert" %}</span><p>{{ error }}</p></div>
+      {% elif datos.proveedor == "propio" %}
+      <div class="rtc" id="rtc">
+        <video class="rtc__remoto" id="videoRemoto" autoplay playsinline></video>
+        <div class="rtc__aviso" id="rtcAviso">
+          <span class="avatar avatar--xl avatar--naranja">{{ datos.otro_iniciales }}</span>
+          <p id="rtcEstado">Encendiendo tu cámara…</p>
+          <small id="rtcDetalle">Si el navegador lo pide, permite usar la cámara y el micrófono.</small>
+        </div>
+        <video class="rtc__local" id="videoLocal" autoplay playsinline muted></video>
+        <span class="rtc__nombre" id="rtcNombre">{{ datos.otro_nombre }}</span>
+        <span class="rtc__calidad" id="rtcCalidad" hidden></span>
+        <button type="button" class="rtc__sonido" id="rtcSonido" hidden>{% icono "mic" %} Toca para activar el sonido</button>
+        <div class="rtc__controles" role="toolbar" aria-label="Controles de la llamada">
+          <button type="button" class="rtc__btn" id="btnMic" aria-pressed="true" title="Silenciar micrófono">{% icono "mic" %}<span class="rtc__off">{% icono "mic-off" %}</span></button>
+          <button type="button" class="rtc__btn" id="btnCam" aria-pressed="true" title="Apagar cámara">{% icono "video" %}<span class="rtc__off">{% icono "video-off" %}</span></button>
+          <button type="button" class="rtc__btn rtc__btn--pantalla" id="btnPantalla" aria-pressed="false" title="Compartir pantalla">{% icono "monitor-up" %}</button>
+          <button type="button" class="rtc__btn rtc__btn--girar" id="btnGirar" title="Cambiar de cámara" hidden>{% icono "switch-camera" %}</button>
+          <button type="button" class="rtc__btn rtc__btn--colgar" id="btnColgar" title="Finalizar llamada">{% icono "phone-off" %}</button>
+        </div>
+      </div>
+      {% elif datos.modo == "pestana" %}
+      <div class="sala-externa">
+        <div class="espera__ondas espera__ondas--claro" aria-hidden="true"><span></span><span></span><span></span><b>{% icono "video" %}</b></div>
+        <h2>La sala de video está lista</h2>
+        <p>Se abre en una pestaña nueva para que la llamada no tenga límite de tiempo. Deja esta página abierta: aquí {% if es_equipo %}tomas tus notas y {% endif %}finalizas la llamada.</p>
+        <a href="{{ datos.url_directa }}" target="_blank" rel="noopener" class="boton boton--naranja boton--grande" id="abrirSala">{% icono "external-link" %} Entrar a la videollamada</a>
+        <ul class="sala-externa__pasos">
+          <li>Permite usar la <b>cámara</b> y el <b>micrófono</b> cuando el navegador lo pida.</li>
+          <li>Si te pide <b>iniciar sesión</b> para empezar la reunión, usa tu cuenta de Google: es la forma en que Jitsi protege las salas.</li>
+          <li>En el celular funciona desde el navegador; no hace falta instalar nada.</li>
+        </ul>
+      </div>
       {% else %}
       <div id="marcoVideo" class="sala__marco"></div>
       <div class="cargando" id="cargandoVideo">
@@ -58,4 +90,4 @@
 </div>
 {% if datos %}{{ datos|json_script:"datosSala" }}{% endif %}
 {% endblock %}
-{% block scripts %}{{ block.super }}<script src="{% static 'videollamadas/video.js' %}" defer></script>{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'videollamadas/video.js' %}" defer></script><script src="{% static 'videollamadas/rtc.js' %}" defer></script>{% endblock %}
