@@ -1,0 +1,79 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{% block titulo %}Panel{% endblock %} · Manitas Unidas{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/app.css' %}">{% endblock %}
+{% block body_class %}pagina-app{% endblock %}
+{% block scripts %}<script src="{% static 'core/js/app.js' %}" defer></script>{% endblock %}
+{% block content %}
+{% with url=request.resolver_match.url_name u=request.user %}
+<div class="app">
+  <aside class="lateral" id="lateral">
+    <a href="{% url 'panel:inicio' %}" class="nav__marca nav__marca--claro lateral__marca">
+      <img src="{% static 'core/img/simbolo.png' %}" alt="" width="40" height="40">
+      <span><small>Fundación</small>Manitas Unidas</span>
+    </a>
+    <nav class="lateral__menu" aria-label="Menú del panel">
+      <p class="lateral__grupo">General</p>
+      <a href="{% url 'panel:inicio' %}" class="{% if url == 'inicio' and request.resolver_match.app_name == 'panel' %}activo{% endif %}">{% include "core/_icono.html" with nombre="tienda" %}Inicio</a>
+      <a href="{% url 'cuentas:perfil' %}" class="{% if url == 'perfil' %}activo{% endif %}">{% include "core/_icono.html" with nombre="perfil" %}Mi perfil</a>
+      {% if u.es_emprendedor %}<a href="{% url 'emprendimientos:mios' %}" class="{% if request.resolver_match.app_name == 'emprendimientos' %}activo{% endif %}">{% include "core/_icono.html" with nombre="semilla" %}Mi emprendimiento</a>{% endif %}
+      {% if u.es_equipo %}<a href="{% url 'emprendimientos:directorio' %}" class="{% if request.resolver_match.app_name == 'emprendimientos' %}activo{% endif %}">{% include "core/_icono.html" with nombre="semilla" %}Emprendimientos</a>{% endif %}
+
+      <p class="lateral__grupo">Comunidad</p>
+      <a href="{% url 'chat:inicio' %}" class="{% if request.resolver_match.app_name == 'chat' %}activo{% endif %}">{% include "core/_icono.html" with nombre="chat" %}Chat<em class="contador{% if not chat_no_leidos %} oculto-vacio{% endif %}" id="contadorChat">{{ chat_no_leidos|default:0 }}</em></a>
+      <a href="{% url 'videollamadas:inicio' %}" class="{% if request.resolver_match.app_name == 'videollamadas' %}activo{% endif %}">{% include "core/_icono.html" with nombre="video" %}{% if u.es_equipo %}Videollamadas<em class="contador contador--video{% if not video_pendientes %} oculto-vacio{% endif %}" id="contadorVideo">{{ video_pendientes|default:0 }}</em>{% else %}Pedir ayuda{% if video_activa %}<em class="contador contador--video">●</em>{% endif %}{% endif %}</a>
+      <a href="{% url 'talleres:lista' %}" class="{% if request.resolver_match.app_name == 'talleres' %}activo{% endif %}">{% include "core/_icono.html" with nombre="calendario" %}Talleres</a>
+
+      {% if u.es_equipo %}
+      <p class="lateral__grupo">Gestión</p>
+      {% if u.es_director or u.rol == "mentor" %}<a href="{% url 'panel:impacto' %}" class="{% if url == 'impacto' %}activo{% endif %}">{% include "core/_icono.html" with nombre="escudo" %}Impacto</a>{% endif %}
+      {% if u.es_director or u.rol == "mentor" %}<a href="{% url 'panel:preinscripciones' %}" class="{% if 'preinscripcion' in url %}activo{% endif %}">{% include "core/_icono.html" with nombre="megafono" %}Preinscripciones</a>{% endif %}
+      {% if u.es_director %}<a href="{% url 'panel:equipo' %}" class="{% if url == 'equipo' or 'miembro' in url %}activo{% endif %}">{% include "core/_icono.html" with nombre="corazon" %}Usuarios y equipo</a>{% endif %}
+      {% if u.es_director or u.rol == "contador" %}<a href="{% url 'finanzas:tablero' %}" class="{% if request.resolver_match.app_name == 'finanzas' %}activo{% endif %}">{% include "core/_icono.html" with nombre="moneda" %}Finanzas</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="lateral__pie">
+      <a href="{% url 'core:inicio' %}" target="_blank">Ver página pública ↗</a><br><a href="{% url 'emprendimientos:vitrina' %}" target="_blank">Ver vitrina ↗</a>
+    </div>
+  </aside>
+  <div class="velo" id="velo"></div>
+
+  <div class="app__principal">
+    <header class="barra">
+      <button class="barra__menu" id="abrirMenu" aria-label="Abrir menú" aria-controls="lateral" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="barra__titulo">{% block encabezado %}{% endblock %}</div>
+      <div class="barra__acciones">
+        {% if u.es_equipo %}
+        <form method="post" action="{% url 'cuentas:disponibilidad' %}">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="disponible {% if u.disponible %}disponible--si{% endif %}" type="submit" title="Cambia tu estado para videollamadas">
+            <span class="disponible__punto"></span>{% if u.disponible %}Disponible{% else %}No disponible{% endif %}
+          </button>
+        </form>
+        {% endif %}
+        <details class="usuario">
+          <summary>
+            {% if u.foto %}<img src="{{ u.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--{% if u.es_equipo %}verde{% else %}naranja{% endif %}">{{ u.iniciales }}</span>{% endif %}
+            <span class="usuario__datos"><b>{{ u.first_name|default:u.email }}</b><small>{{ u.get_rol_display }}</small></span>
+          </summary>
+          <div class="usuario__menu">
+            <a href="{% url 'cuentas:perfil' %}">Mi perfil</a>
+            <a href="{% url 'cuentas:cambiar_contrasena' %}">Cambiar contraseña</a>
+            {% if u.is_staff %}<a href="{% url 'admin:index' %}">Administración avanzada</a>{% endif %}
+            <form method="post" action="{% url 'cuentas:logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="app__contenido">
+      {% if messages %}<div class="mensajes">{% for m in messages %}<div class="alerta alerta--{{ m.tags|default:'info' }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
+      {% block app %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div class="avisos" id="avisos" aria-live="polite"></div>
+{{ request.user.pk|json_script:"usuarioId" }}
+<div id="fmuConfig" data-equipo="{{ request.user.es_equipo|yesno:'1,0' }}" data-disponible="{{ request.user.disponible|yesno:'1,0' }}" data-url-video="{% url 'videollamadas:inicio' %}" data-url-aceptar="{% url 'videollamadas:aceptar' 0 %}" hidden>{% csrf_token %}</div>
+{% endwith %}
+{% endblock %}

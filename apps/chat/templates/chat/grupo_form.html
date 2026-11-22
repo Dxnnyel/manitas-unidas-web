@@ -1,0 +1,31 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Crear grupo{% endblock %}
+{% block encabezado %}<h1>Crear grupo de chat</h1><p><a href="{% url 'chat:inicio' %}" class="enlace">← Volver al chat</a></p>{% endblock %}
+{% block app %}
+<form method="post" class="rejilla rejilla--form" novalidate>
+  {% csrf_token %}
+  <div class="tarjeta formulario-app">
+    {% include "core/_campo.html" with campo=form.nombre %}
+    {% include "core/_campo.html" with campo=form.descripcion %}
+    <fieldset class="campo">
+      <legend>Participantes *</legend>
+      <input type="search" class="filtro-personas" placeholder="Filtrar por nombre" aria-label="Filtrar participantes" oninput="const t=this.value.toLowerCase();this.parentElement.querySelectorAll('.check-persona').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(t))">
+      <div class="lista-checks">
+        {% for chk in form.participantes %}
+        <label class="check-persona">{{ chk.tag }}<span>{{ chk.choice_label }}</span></label>
+        {% endfor %}
+      </div>
+      {% for e in form.participantes.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    </fieldset>
+    <button type="submit" class="boton boton--naranja">Crear grupo</button>
+  </div>
+  <aside class="tarjeta tarjeta--ayuda consejos">
+    <h3>💡 ¿Para qué sirven los grupos?</h3>
+    <ul>
+      <li>Un grupo por taller o cohorte para compartir materiales y avisos.</li>
+      <li>Grupos por sector: gastronomía, confección, belleza…</li>
+      <li>Tú quedas incluido(a) automáticamente.</li>
+    </ul>
+  </aside>
+</form>
+{% endblock %}

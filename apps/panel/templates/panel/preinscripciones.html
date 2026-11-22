@@ -1,0 +1,46 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Preinscripciones{% endblock %}
+{% block encabezado %}<h1>Preinscripciones</h1><p>Personas que llenaron el formulario de la página pública.</p>{% endblock %}
+{% block app %}
+<div class="herramientas">
+  <div class="filtros">
+    <a href="?" class="filtro {% if not estado %}activo{% endif %}">Todas</a>
+    {% for valor, nombre in estados %}
+      <a href="?estado={{ valor }}" class="filtro {% if estado == valor %}activo{% endif %}">{{ nombre }} <em>{% for k, v in conteo.items %}{% if k == valor %}{{ v }}{% endif %}{% endfor %}</em></a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="tarjetas-pre">
+{% for p in pagina %}
+  <article class="tarjeta pre">
+    <div class="pre__cabeza">
+      <span class="avatar avatar--naranja">{{ p.nombre|slice:":1"|upper }}</span>
+      <div><b>{{ p.nombre }}</b><small>hace {{ p.creado|timesince }}</small></div>
+      <span class="chip chip--{{ p.estado }}">{{ p.get_estado_display }}</span>
+    </div>
+    <dl class="pre__datos">
+      <dt>Etapa</dt><dd>{{ p.get_etapa_display }}</dd>
+      {% if p.tipo_negocio %}<dt>Negocio</dt><dd>{{ p.tipo_negocio }}</dd>{% endif %}
+      <dt>WhatsApp</dt><dd><a href="https://wa.me/57{{ p.telefono }}" target="_blank" rel="noopener" class="enlace">{{ p.telefono }}</a></dd>
+      {% if p.correo %}<dt>Correo</dt><dd>{{ p.correo }}</dd>{% endif %}
+    </dl>
+    {% if p.mensaje %}<p class="pre__mensaje">“{{ p.mensaje }}”</p>{% endif %}
+    <div class="pre__acciones">
+      <form method="post" action="{% url 'panel:preinscripcion_estado' p.pk %}" class="pre__estado">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="estado" aria-label="Cambiar estado" onchange="this.form.submit()">
+          {% for valor, nombre in estados %}<option value="{{ valor }}" {% if p.estado == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select>
+      </form>
+      {% if request.user.es_director and p.estado != "inscrita" %}
+      <a href="{% url 'panel:miembro_crear' %}?desde={{ p.pk }}" class="boton boton--naranja boton--chico">Crear cuenta</a>
+      {% endif %}
+    </div>
+  </article>
+{% empty %}
+  <div class="tarjeta"><div class="vacio"><span>📭</span><p>No hay preinscripciones{% if estado %} en este estado{% endif %}.</p></div></div>
+{% endfor %}
+</div>
+{% include "panel/_paginacion.html" %}
+{% endblock %}

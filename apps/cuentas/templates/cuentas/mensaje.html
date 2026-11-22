@@ -1,0 +1,10 @@
+{% extends "cuentas/auth_base.html" %}
+{% block title %}{{ titulo }} · Fundación Manitas Unidas{% endblock %}
+{% block auth %}
+<div class="auth__mensaje">
+  <span class="auth__icono">✉️</span>
+  <h1>{{ titulo }}</h1>
+  <p class="auth__intro">{{ texto }}</p>
+  <a class="boton boton--naranja boton--ancho" href="{% url 'cuentas:login' %}">Ir a ingresar</a>
+</div>
+{% endblock %}

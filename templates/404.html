@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Página no encontrada · Manitas Unidas{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/app.css' %}">{% endblock %}
+{% block scripts %}{% endblock %}
+{% block content %}
+<main class="error-pagina">
+  <span>🧭</span>
+  <h1>No encontramos esta página</h1>
+  <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+  <a href="/" class="boton boton--naranja">Ir al inicio</a>
+</main>
+{% endblock %}

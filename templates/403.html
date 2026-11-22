@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Sin acceso · Manitas Unidas{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/app.css' %}">{% endblock %}
+{% block scripts %}{% endblock %}
+{% block content %}
+<main class="error-pagina">
+  <span>🔒</span>
+  <h1>No tienes acceso a esta sección</h1>
+  <p>Tu rol no tiene permiso para ver esta página. Si crees que es un error, habla con la dirección de la fundación.</p>
+  <a href="/panel/" class="boton boton--naranja">Volver al panel</a>
+</main>
+{% endblock %}

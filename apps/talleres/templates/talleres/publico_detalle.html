@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}{{ t.titulo }} · Talleres Manitas Unidas{% endblock %}
+{% block content %}
+{% include "core/_nav_publico.html" %}
+<main class="seccion" style="padding-top:8rem">
+  <div class="contenedor taller-publico">
+    <div class="revelar">
+      <p class="sobretitulo">{{ t.emoji }} {{ t.get_tema_display }} · {{ t.get_modalidad_display }}</p>
+      <h1>{{ t.titulo }}</h1>
+      <div class="taller-datos taller-datos--oscuro">
+        <span>🗓️ <b>{{ t.inicio|date:"l j \d\e F" }}</b></span><span>🕒 {{ t.inicio|time:"g:i A"|lower }} · {{ t.duracion_min }} min</span>
+        {% if t.facilitador %}<span>👤 {{ t.facilitador }}</span>{% endif %}
+      </div>
+      <p class="texto-largo">{{ t.descripcion|linebreaksbr }}</p>
+      {% if t.lista_aprenderas %}<h3>Lo que aprenderás</h3><ul class="aprenderas">{% for a in t.lista_aprenderas %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <aside class="tarjeta-publica revelar">
+      {% if t.cancelado %}<div class="alerta alerta--error">Este taller fue cancelado.</div>
+      {% else %}
+      <p class="tarjeta-publica__gratis">Gratis</p>
+      <p>{% if t.cupos_libres %}Quedan <b>{{ t.cupos_libres }}</b> cupos{% else %}Cupos llenos · lista de espera{% endif %}</p>
+      {% if t.lugar %}<p>📍 {{ t.lugar }}</p>{% endif %}
+      <a href="{% url 'cuentas:registro' %}" class="boton boton--naranja boton--ancho">Crear cuenta e inscribirme</a>
+      <a href="{% url 'cuentas:login' %}?next={% url 'talleres:detalle' t.slug %}" class="boton boton--borde boton--ancho" style="margin-top:.6rem">Ya tengo cuenta</a>
+      {% endif %}
+    </aside>
+  </div>
+</main>
+{% include "core/_pie_publico.html" %}
+{% endblock %}

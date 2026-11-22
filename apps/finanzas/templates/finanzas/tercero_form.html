@@ -1,0 +1,19 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}{% if t %}Editar {{ t.nombre }}{% else %}Nuevo tercero{% endif %}{% endblock %}
+{% block encabezado %}<h1>{% if t %}Editar {{ t.nombre }}{% else %}Nuevo donante, aliado o proveedor{% endif %}</h1><p><a href="{% url 'finanzas:terceros' %}" class="enlace">← Volver</a></p>{% endblock %}
+{% block app %}
+<form method="post" class="tarjeta formulario-app" style="max-width:720px" novalidate>
+  {% csrf_token %}
+  {% include "core/_campo.html" with campo=form.nombre %}
+  <div class="campo-doble">
+    <div class="campo"><label for="{{ form.tipo.id_for_label }}">Tipo</label>{{ form.tipo }}</div>
+    {% include "core/_campo.html" with campo=form.documento %}
+  </div>
+  <div class="campo-doble">
+    {% include "core/_campo.html" with campo=form.correo %}
+    {% include "core/_campo.html" with campo=form.telefono %}
+  </div>
+  {% include "core/_campo.html" with campo=form.notas %}
+  <button class="boton boton--naranja">Guardar</button>
+</form>
+{% endblock %}

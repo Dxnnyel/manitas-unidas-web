@@ -1,0 +1,23 @@
+{% extends "cuentas/auth_base.html" %}
+{% block title %}Crear cuenta · Fundación Manitas Unidas{% endblock %}
+{% block auth %}
+<h1>Crea tu cuenta de emprendedor(a)</h1>
+<p class="auth__intro">Únete a la comunidad: talleres, chat con otros emprendedores y ayuda por videollamada.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="campo-doble">
+    {% include "core/_campo.html" with campo=form.first_name %}
+    {% include "core/_campo.html" with campo=form.last_name %}
+  </div>
+  {% include "core/_campo.html" with campo=form.email %}
+  {% include "core/_campo.html" with campo=form.telefono %}
+  <div class="campo-doble">
+    {% include "core/_campo.html" with campo=form.password1 %}
+    {% include "core/_campo.html" with campo=form.password2 %}
+  </div>
+  <label class="consentimiento">{{ form.acepta_datos }}<span>Autorizo a la Fundación Manitas Unidas a tratar mis datos según su <a href="{% url 'core:privacidad' %}" target="_blank">política de tratamiento de datos</a> (Ley 1581 de 2012). *</span></label>
+  {% for e in form.acepta_datos.errors %}<small class="error">{{ e }}</small>{% endfor %}
+  <button class="boton boton--naranja boton--ancho" type="submit">Crear mi cuenta</button>
+</form>
+<p class="auth__pie">¿Ya tienes cuenta? <a href="{% url 'cuentas:login' %}">Ingresa aquí</a></p>
+{% endblock %}

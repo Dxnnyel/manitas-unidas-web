@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+{% block title %}Vitrina de emprendimientos · Fundación Manitas Unidas{% endblock %}
+{% block content %}
+{% include "core/_nav_publico.html" %}
+<main>
+  <section class="vitrina-hero">
+    <div class="hero__fondo" aria-hidden="true"><span class="mancha mancha--1"></span><span class="mancha mancha--2"></span></div>
+    <div class="contenedor">
+      <p class="etiqueta revelar"><span class="punto-vivo"></span> Hecho en Montería y el Caribe</p>
+      <h1 class="revelar">La vitrina de <span class="resaltado">nuestros emprendedores</span></h1>
+      <p class="hero__sub revelar">Comida, moda, belleza, artesanías y más. Cada compra local impulsa a una familia de la comunidad.</p>
+      <form class="vitrina-buscar revelar" method="get">
+        <input type="search" name="q" value="{{ q }}" placeholder="¿Qué estás buscando? Ej: bollos, mochilas, uñas…" aria-label="Buscar">
+        {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+        <button class="boton boton--naranja" type="submit">Buscar</button>
+      </form>
+      {% if categorias %}
+      <nav class="vitrina-cats revelar" aria-label="Categorías">
+        <a href="?{% if q %}q={{ q }}{% endif %}" class="{% if not categoria %}activo{% endif %}">✨ Todo</a>
+        {% for v, n, e in categorias %}<a href="?categoria={{ v }}{% if q %}&q={{ q }}{% endif %}" class="{% if categoria == v %}activo{% endif %}">{{ e }} {{ n }}</a>{% endfor %}
+      </nav>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="seccion seccion--vitrina">
+    <div class="contenedor">
+      {% if pagina.object_list %}
+      <div class="vitrina-rejilla">
+        {% for emp in pagina %}{% include "emprendimientos/_tarjeta_vitrina.html" %}{% endfor %}
+      </div>
+      {% if pagina.has_other_pages %}
+      <nav class="paginacion">
+        {% if pagina.has_previous %}<a href="?q={{ q }}&categoria={{ categoria }}&p={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}<a href="?q={{ q }}&categoria={{ categoria }}&p={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <div class="vacio vacio--grande"><span>🔎</span><p>No encontramos emprendimientos{% if q %} para «{{ q }}»{% endif %}. Prueba con otra palabra.</p></div>
+      {% endif %}
+
+      <div class="vitrina-cta revelar">
+        <div><h2>¿Tienes un emprendimiento?</h2><p>Únete a la fundación, capacítate gratis y muestra tus productos aquí.</p></div>
+        <a href="{% url 'cuentas:registro' %}" class="boton boton--blanco">Crear mi cuenta</a>
+      </div>
+    </div>
+  </section>
+</main>
+{% include "core/_pie_publico.html" %}
+{% endblock %}

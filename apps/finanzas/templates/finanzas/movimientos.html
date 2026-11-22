@@ -1,0 +1,30 @@
+{% extends "panel/base_app.html" %}
+{% load finanzas_extras %}
+{% block titulo %}Movimientos{% endblock %}
+{% block encabezado %}<h1>Movimientos</h1><p>Libro de ingresos y egresos. Los movimientos no se borran: se anulan.</p>{% endblock %}
+{% block app %}
+{% include "finanzas/_menu.html" %}
+<form class="filtros-fin tarjeta" method="get">
+  <input type="search" name="q" value="{{ filtro.data.q|default:'' }}" placeholder="Buscar concepto, número o tercero" aria-label="Buscar">
+  {{ filtro.tipo }}{{ filtro.categoria }}{{ filtro.tercero }}
+  <label class="filtros-fin__fecha">Desde {{ filtro.desde }}</label>
+  <label class="filtros-fin__fecha">Hasta {{ filtro.hasta }}</label>
+  <label class="check-persona">{{ filtro.anulados }}<span>Ver anulados</span></label>
+  <button class="boton boton--naranja boton--chico">Filtrar</button>
+  {% if query %}<a href="{% url 'finanzas:movimientos' %}" class="enlace">Limpiar</a>{% endif %}
+</form>
+<section class="resumen-filtro">
+  <span>Ingresos <b class="monto--ingreso">{{ tot.ingresos|cop }}</b></span>
+  <span>Egresos <b class="monto--egreso">{{ tot.egresos|cop }}</b></span>
+  <span>Balance <b>{{ tot.balance|cop }}</b></span>
+  <span class="tenue">{{ pagina.paginator.count }} movimiento{{ pagina.paginator.count|pluralize }}</span>
+</section>
+<div class="tarjeta tarjeta--tabla">{% include "finanzas/_tabla_movimientos.html" with movs=pagina %}</div>
+{% if pagina.has_other_pages %}
+<nav class="paginacion">
+  {% if pagina.has_previous %}<a href="?{{ query }}&p={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?{{ query }}&p={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

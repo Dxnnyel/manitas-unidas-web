@@ -1,0 +1,116 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block encabezado %}<h1>Hola, {{ request.user.first_name|default:"bienvenido(a)" }} 👋</h1><p>{% now "l j \d\e F" %}</p>{% endblock %}
+{% block app %}
+{% with u=request.user %}
+
+{% if u.es_director %}
+<section class="stats">
+  {% for s in stats %}
+  <article class="stat stat--{{ s.color }}">
+    <span class="icono-redondo icono-redondo--{{ s.color }}">{% include "core/_icono.html" with nombre=s.icono %}</span>
+    <div><b>{{ s.valor }}</b><p>{{ s.texto }}</p></div>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if u.es_emprendedor %}
+<section class="bienvenida">
+  <div>
+    <p class="sobretitulo sobretitulo--claro">Tu espacio en la fundación</p>
+    <h2>¡Qué bueno tenerte aquí, {{ u.first_name }}!</h2>
+    <p>Muy pronto podrás chatear con otros emprendedores, inscribirte a talleres y pedir ayuda por videollamada desde aquí.</p>
+    <a href="{% url 'cuentas:perfil' %}" class="boton boton--blanco">Completar mi perfil</a>
+  </div>
+  <div class="anillo" style="--p:{{ progreso.porcentaje }}">
+    <div><b>{{ progreso.porcentaje }}%</b><small>perfil completo</small></div>
+  </div>
+</section>
+{% endif %}
+
+<div class="rejilla">
+  {% if u.es_emprendedor %}
+  <section class="tarjeta">
+    <h3>Completa tu perfil</h3>
+    <ul class="pasos-perfil">
+      {% for nombre, ok in progreso.pasos %}<li class="{% if ok %}hecho{% endif %}"><span>{% if ok %}✓{% endif %}</span>{{ nombre }}</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="tarjeta tarjeta--mi-emp">
+    {% if mi_emprendimiento %}
+    <div class="tarjeta__cabeza"><h3>Tu emprendimiento</h3><a href="{% url 'emprendimientos:detalle' mi_emprendimiento.pk %}" class="enlace">Gestionar →</a></div>
+    <div class="persona"><div class="emp-tarjeta__logo emp-tarjeta__logo--mini emp-cat--{{ mi_emprendimiento.categoria }}">{% if mi_emprendimiento.logo %}<img src="{{ mi_emprendimiento.logo.url }}" alt="">{% else %}{{ mi_emprendimiento.emoji }}{% endif %}</div>
+      <div><b>{{ mi_emprendimiento.nombre }}</b><small>{{ mi_emprendimiento.n }} producto{{ mi_emprendimiento.n|pluralize }} · {% if mi_emprendimiento.publicado %}visible en la vitrina{% else %}oculto{% endif %}</small></div></div>
+    <a href="{% url 'emprendimientos:producto_crear' mi_emprendimiento.pk %}" class="boton boton--naranja boton--chico" style="margin-top:1rem">+ Agregar producto</a>
+    {% else %}
+    <h3>Muestra tu emprendimiento 🚀</h3>
+    <p class="tenue">Regístralo con fotos y productos para aparecer en la vitrina pública de la fundación.</p>
+    <a href="{% url 'emprendimientos:crear' %}" class="boton boton--naranja boton--chico">Registrar mi emprendimiento</a>
+    {% endif %}
+  </section>
+  <section class="tarjeta">
+    <h3>Tu plataforma</h3>
+    <ul class="proximo">
+      <li><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="chat" %}</span><div><b><a href="{% url 'chat:inicio' %}" class="enlace">Chat de la comunidad ✓ ya disponible</a></b><small>Habla con otros emprendedores</small></div></li>
+      <li><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="video" %}</span><div><b><a href="{% url 'videollamadas:inicio' %}" class="enlace">Ayuda por videollamada ✓ ya disponible</a></b><small>Un mentor te atiende cuando lo necesites</small></div></li>
+      <li><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="calendario" %}</span><div><b><a href="{% url 'talleres:lista' %}" class="enlace">Talleres ✓ ya disponible</a></b><small>{% if proximo_taller %}Próximo: {{ proximo_taller.titulo }} · {{ proximo_taller.inicio|date:"j M" }}{% else %}Inscríbete y lleva tu progreso{% endif %}</small></div></li>
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if preinscripciones_nuevas is not None %}
+  <section class="tarjeta tarjeta--ancha">
+    <div class="tarjeta__cabeza">
+      <h3>Últimas preinscripciones</h3>
+      <a href="{% url 'panel:preinscripciones' %}" class="enlace">Ver todas →</a>
+    </div>
+    {% if ultimas_preinscripciones %}
+    <ul class="lista-personas">
+      {% for p in ultimas_preinscripciones %}
+      <li>
+        <span class="avatar avatar--naranja">{{ p.nombre|slice:":1"|upper }}</span>
+        <div><b>{{ p.nombre }}</b><small>{{ p.get_etapa_display }}{% if p.tipo_negocio %} · {{ p.tipo_negocio }}{% endif %}</small></div>
+        <span class="chip chip--{{ p.estado }}">{{ p.get_estado_display }}</span>
+        <small class="tenue">{{ p.creado|timesince }}</small>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="vacio"><span>📭</span><p>Aún no hay preinscripciones. Cuando alguien llene el formulario de la página aparecerá aquí.</p></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="tarjeta">
+    <div class="tarjeta__cabeza"><h3>Equipo disponible ahora</h3><span class="punto-vivo"></span></div>
+    {% if equipo_disponible %}
+    <ul class="lista-personas lista-personas--compacta">
+      {% for m in equipo_disponible %}
+      <li>
+        {% if m.foto %}<img src="{{ m.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--verde">{{ m.iniciales }}</span>{% endif %}
+        <div><b>{{ m }}</b><small>{{ m.get_rol_display }}</small></div>
+        {% if m != u %}<a href="{% url 'chat:con_usuario' m.pk %}" class="enlace" title="Enviar mensaje">💬</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="vacio"><span>🌙</span><p>En este momento nadie del equipo está disponible.{% if u.es_equipo %} Activa tu estado arriba para atender videollamadas.{% endif %}</p></div>
+    {% endif %}
+  </section>
+
+  {% if u.rol == "contador" or u.es_director %}
+  <section class="tarjeta">
+    <div class="tarjeta__cabeza"><h3>Finanzas del mes</h3><a href="{% url 'finanzas:tablero' %}" class="enlace">Abrir finanzas →</a></div>
+    {% load finanzas_extras %}
+    <dl class="pre__datos">
+      <dt>Ingresos</dt><dd class="monto monto--ingreso">{{ fin_mes.ingresos|cop }}</dd>
+      <dt>Egresos</dt><dd class="monto monto--egreso">{{ fin_mes.egresos|cop }}</dd>
+      <dt>Balance</dt><dd class="monto">{{ fin_mes.balance|cop }}</dd>
+    </dl>
+    <div class="acciones-form"><a href="{% url 'finanzas:crear' 'ingreso' %}" class="boton boton--ingreso boton--chico">+ Ingreso</a><a href="{% url 'finanzas:crear' 'egreso' %}" class="boton boton--egreso boton--chico">− Egreso</a></div>
+  </section>
+  {% endif %}
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "cuentas/auth_base.html" %}
+{% block title %}{{ titulo }} · Fundación Manitas Unidas{% endblock %}
+{% block auth %}
+<h1>{{ titulo }}</h1>
+{% if intro %}<p class="auth__intro">{{ intro }}</p>{% endif %}
+{% if validlink is not None and not validlink %}
+  <div class="alerta alerta--error">Este enlace ya no es válido o ya fue usado. Pide uno nuevo.</div>
+  <a class="boton boton--naranja boton--ancho" href="{% url 'cuentas:recuperar' %}">Pedir otro enlace</a>
+{% else %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alerta alerta--error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+  {% for campo in form %}{% include "core/_campo.html" with campo=campo %}{% endfor %}
+  <button class="boton boton--naranja boton--ancho" type="submit">{{ boton }}</button>
+</form>
+{% endif %}
+<p class="auth__pie"><a href="{% url 'cuentas:login' %}">Volver a ingresar</a></p>
+{% endblock %}

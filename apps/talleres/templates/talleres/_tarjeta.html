@@ -1,0 +1,32 @@
+{% comment %}Tarjeta de taller. Variables: t, (opcional) destino_url, publico{% endcomment %}
+<article class="taller-tarjeta {% if t.estado == 'en_curso' %}taller-tarjeta--vivo{% endif %}">
+  <a href="{% if publico %}{{ t.get_absolute_url }}{% else %}{% url 'talleres:detalle' t.slug %}{% endif %}" class="taller-tarjeta__enlace" aria-label="{{ t.titulo }}"></a>
+  <div class="taller-fecha">
+    <b>{{ t.inicio|date:"j" }}</b><span>{{ t.inicio|date:"M"|upper }}</span><small>{{ t.inicio|date:"D" }}</small>
+  </div>
+  <div class="taller-tarjeta__cuerpo">
+    <div class="chips">
+      <span class="chip chip--tema-{{ t.tema }}">{{ t.emoji }} {{ t.get_tema_display }}</span>
+      <span class="chip">{% if t.modalidad == "virtual" %}💻{% elif t.modalidad == "mixta" %}🏠💻{% else %}🏠{% endif %} {{ t.get_modalidad_display }}</span>
+      {% if t.estado == "en_curso" %}<span class="chip chip--vivo">● En curso</span>{% endif %}
+      {% if not t.publicado %}<span class="chip chip--descartada">Borrador</span>{% endif %}
+    </div>
+    <h3>{{ t.titulo }}</h3>
+    <p class="taller-tarjeta__meta">🕒 {{ t.inicio|time:"g:i A"|lower }} · {{ t.duracion_min }} min{% if t.facilitador %} · con {{ t.facilitador.first_name }}{% endif %}</p>
+    {% with libres=t.cupo|add:0 %}
+    <div class="cupo">
+      <div class="cupo__barra"><span style="width:{% widthratio t.n_inscritos t.cupo 100 %}%"></span></div>
+      <small>{% if t.n_inscritos >= t.cupo %}<b class="rojo">¡Cupos llenos!</b> lista de espera{% else %}{{ t.n_inscritos }} de {{ t.cupo }} cupos ocupados{% endif %}</small>
+    </div>
+    {% endwith %}
+  </div>
+  {% if not publico %}
+  <div class="taller-tarjeta__accion">
+    {% if t.mi_inscripcion %}
+      {% if t.mi_inscripcion.estado == "inscrito" %}<span class="chip chip--inscrita">✓ Inscrito(a)</span>{% else %}<span class="chip chip--nueva">En lista de espera</span>{% endif %}
+    {% elif not gestor %}
+      <form method="post" action="{% url 'talleres:inscribir' t.slug %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="boton boton--naranja boton--chico">{% if t.n_inscritos >= t.cupo %}Unirme a la espera{% else %}Inscribirme{% endif %}</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</article>

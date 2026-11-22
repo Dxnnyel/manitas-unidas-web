@@ -1,0 +1,21 @@
+{% load static %}<!-- ============ NAVEGACIÓN ============ -->
+<header class="nav" id="nav">
+  <div class="contenedor nav__fila">
+    <a href="{% url 'core:inicio' %}" class="nav__marca" aria-label="Fundación Manitas Unidas – inicio">
+      <img src="{% static 'core/img/simbolo.png' %}" alt="" width="44" height="44">
+      <span><small>Fundación</small>Manitas Unidas</span>
+    </a>
+    <nav class="nav__links" id="menu" aria-label="Principal">
+      <a href="{% url 'core:inicio' %}#programas">Programas</a>
+      <a href="{% url 'core:inicio' %}#ruta">Cómo funciona</a>
+      <a href="{% url 'talleres:publico_lista' %}">Talleres</a>
+      <a href="{% url 'emprendimientos:vitrina' %}">Vitrina</a>
+      <a href="{% url 'core:inicio' %}#contacto">Contacto</a>
+      {% if user.is_authenticated %}<a href="{% url 'panel:inicio' %}" class="nav__ingresar">Mi panel</a>{% else %}<a href="{% url 'cuentas:login' %}" class="nav__ingresar">Ingresar</a>{% endif %}
+      <a href="{% url 'core:inicio' %}#unete" class="boton boton--naranja boton--chico">Inscríbete gratis</a>
+    </nav>
+    <button class="nav__hamburguesa" id="hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,76 @@
+{% extends "panel/base_app.html" %}
+{% load humanize %}
+{% block titulo %}{{ emp.nombre }}{% endblock %}
+{% block encabezado %}<h1>{{ emp.nombre }}</h1><p>{% if request.user.es_equipo %}<a href="{% url 'emprendimientos:directorio' %}" class="enlace">← Directorio</a>{% else %}Tu emprendimiento{% endif %}</p>{% endblock %}
+{% block app %}
+<section class="emp-cabecera">
+  <div class="emp-cabecera__portada emp-cat--{{ emp.categoria }}">
+    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}<span class="emp-tarjeta__emoji">{{ emp.emoji }}</span>{% endif %}
+  </div>
+  <div class="emp-cabecera__info">
+    <div class="emp-tarjeta__logo emp-tarjeta__logo--grande emp-cat--{{ emp.categoria }}">{% if emp.logo %}<img src="{{ emp.logo.url }}" alt="">{% else %}{{ emp.nombre|slice:":1"|upper }}{% endif %}</div>
+    <div class="emp-cabecera__texto">
+      <div class="chips"><span class="chip chip--rol-emprendedor">{{ emp.get_categoria_display }}</span><span class="chip">{{ emp.get_etapa_display }}</span>{% if emp.publicado %}<span class="chip chip--inscrita">● En la vitrina</span>{% else %}<span class="chip chip--descartada">Oculto de la vitrina</span>{% endif %}</div>
+      <h2>{{ emp.nombre }}</h2>
+      {% if emp.eslogan %}<p class="emp-cabecera__eslogan">{{ emp.eslogan }}</p>{% endif %}
+      <p class="tenue">De {{ emp.dueno }} · 📍 {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }}</p>
+    </div>
+    <div class="emp-cabecera__acciones">
+      {% if emp.publicado %}<a href="{{ emp.get_absolute_url }}" target="_blank" class="boton boton--borde boton--chico">Ver en la vitrina ↗</a>{% endif %}
+      {% if emp.dueno != request.user %}<a href="{% url 'chat:con_usuario' emp.dueno.pk %}" class="boton boton--naranja boton--chico">💬 Enviar mensaje</a>{% endif %}
+      {% if puede_editar %}<a href="{% url 'emprendimientos:editar' emp.pk %}" class="boton boton--borde boton--chico">Editar datos</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="stats stats--3">
+  <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="tienda" %}</span><div><b>{{ resumen.total }}</b><p>Productos</p></div></article>
+  <article class="stat stat--verde"><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="moneda" %}</span><div><b>{% if resumen.promedio %}${{ resumen.promedio|floatformat:0|intcomma }}{% else %}—{% endif %}</b><p>Precio promedio</p></div></article>
+  <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="calendario" %}</span><div><b>{{ emp.creado|date:"M Y" }}</b><p>En la plataforma desde</p></div></article>
+</section>
+
+<div class="tarjeta">
+  <div class="tarjeta__cabeza">
+    <h3>Productos y servicios</h3>
+    {% if puede_editar %}<a href="{% url 'emprendimientos:producto_crear' emp.pk %}" class="boton boton--naranja boton--chico">+ Agregar producto</a>{% endif %}
+  </div>
+  {% if productos %}
+  <div class="productos-rejilla">
+    {% for p in productos %}
+    <article class="prod {% if not p.disponible %}prod--agotado{% endif %}">
+      <div class="prod__foto">{% include "emprendimientos/_producto_imagen.html" %}
+        {% if p.destacado %}<span class="prod__estrella">★ Estrella</span>{% endif %}
+        {% if not p.disponible %}<span class="prod__agotado">No disponible</span>{% endif %}
+      </div>
+      <div class="prod__cuerpo">
+        <h4>{{ p.nombre }}</h4>
+        <b class="prod__precio">${{ p.precio|intcomma }}</b>
+        {% if puede_editar %}
+        <div class="prod__acciones">
+          <a href="{% url 'emprendimientos:producto_editar' p.pk %}" class="enlace">Editar</a>
+          <details class="confirmar">
+            <summary>Eliminar</summary>
+            <form method="post" action="{% url 'emprendimientos:producto_eliminar' p.pk %}">{% csrf_token %}<span>¿Seguro?</span><button type="submit">Sí, eliminar</button></form>
+          </details>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio"><span>🛍️</span><p>Todavía no hay productos.{% if puede_editar %} ¡Agrega el primero para que aparezca en la vitrina!{% endif %}</p></div>
+  {% endif %}
+</div>
+
+<div class="tarjeta" style="margin-top:1.3rem">
+  <h3>Sobre el emprendimiento</h3>
+  <p class="texto-largo">{{ emp.descripcion|linebreaksbr }}</p>
+  <dl class="pre__datos">
+    {% if emp.whatsapp %}<dt>WhatsApp</dt><dd><a class="enlace" href="https://wa.me/{{ emp.whatsapp_internacional }}" target="_blank" rel="noopener">{{ emp.whatsapp }}</a></dd>{% endif %}
+    {% if emp.instagram %}<dt>Instagram</dt><dd><a class="enlace" href="https://instagram.com/{{ emp.instagram }}" target="_blank" rel="noopener">@{{ emp.instagram }}</a></dd>{% endif %}
+    {% if emp.facebook %}<dt>Facebook</dt><dd><a class="enlace" href="{{ emp.facebook }}" target="_blank" rel="noopener">Ver página</a></dd>{% endif %}
+    {% if request.user.es_equipo %}<dt>Contacto</dt><dd>{{ emp.dueno.email }}{% if emp.dueno.telefono %} · {{ emp.dueno.telefono }}{% endif %}</dd>{% endif %}
+  </dl>
+</div>
+{% endblock %}

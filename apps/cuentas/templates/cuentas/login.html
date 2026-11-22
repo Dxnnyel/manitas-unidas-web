@@ -1,0 +1,16 @@
+{% extends "cuentas/auth_base.html" %}
+{% block title %}Ingresar · Fundación Manitas Unidas{% endblock %}
+{% block auth %}
+<h1>¡Hola de nuevo! 👋</h1>
+<p class="auth__intro">Ingresa a tu espacio en la plataforma Manitas Unidas.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alerta alerta--error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+  {% include "core/_campo.html" with campo=form.username %}
+  {% include "core/_campo.html" with campo=form.password %}
+  <div class="auth__fila"><a href="{% url 'cuentas:recuperar' %}">¿Olvidaste tu contraseña?</a></div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="boton boton--naranja boton--ancho" type="submit">Ingresar</button>
+</form>
+<p class="auth__pie">¿Eres emprendedor(a) y aún no tienes cuenta? <a href="{% url 'cuentas:registro' %}">Regístrate gratis</a></p>
+{% endblock %}

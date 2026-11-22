@@ -1,0 +1,14 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Mis emprendimientos{% endblock %}
+{% block encabezado %}<h1>Mis emprendimientos</h1>{% endblock %}
+{% block app %}
+<div class="herramientas"><a href="{% url 'emprendimientos:crear' %}" class="boton boton--naranja boton--chico">+ Registrar otro</a></div>
+<div class="vitrina-rejilla vitrina-rejilla--panel">
+  {% for emp in emprendimientos %}
+  <a href="{% url 'emprendimientos:detalle' emp.pk %}" class="emp-tarjeta">
+    <div class="emp-tarjeta__portada emp-cat--{{ emp.categoria }}">{% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}<span class="emp-tarjeta__emoji">{{ emp.emoji }}</span>{% endif %}<span class="emp-tarjeta__cat">{{ emp.get_categoria_display }}</span></div>
+    <div class="emp-tarjeta__cuerpo"><h3>{{ emp.nombre }}</h3><div class="emp-tarjeta__pie"><span>{{ emp.n }} producto{{ emp.n|pluralize }}</span></div></div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

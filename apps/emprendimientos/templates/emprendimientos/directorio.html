@@ -1,0 +1,55 @@
+{% extends "panel/base_app.html" %}
+{% load humanize %}
+{% block titulo %}Emprendimientos{% endblock %}
+{% block encabezado %}<h1>Emprendimientos</h1><p>Todos los emprendimientos acompañados por la fundación.</p>{% endblock %}
+{% block app %}
+<section class="stats stats--3">
+  <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="semilla" %}</span><div><b>{{ totales.emprendimientos }}</b><p>Emprendimientos</p></div></article>
+  <article class="stat stat--verde"><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="tienda" %}</span><div><b>{{ totales.productos }}</b><p>Productos registrados</p></div></article>
+  <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="moneda" %}</span><div><b>{% if totales.promedio %}${{ totales.promedio|floatformat:0|intcomma }}{% else %}—{% endif %}</b><p>Precio promedio</p></div></article>
+</section>
+
+<form class="herramientas herramientas--filtros" method="get">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Buscar emprendimiento, persona o producto" aria-label="Buscar" class="buscar__campo">
+  <select name="categoria" aria-label="Categoría" onchange="this.form.submit()">
+    <option value="">Todas las categorías</option>
+    {% for v, n in categorias %}<option value="{{ v }}" {% if f.categoria == v %}selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+  <select name="etapa" aria-label="Etapa" onchange="this.form.submit()">
+    <option value="">Todas las etapas</option>
+    {% for v, n in etapas %}<option value="{{ v }}" {% if f.etapa == v %}selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+  <div class="herramientas__derecha">
+    <a href="{% url 'emprendimientos:informe_pdf' %}?{{ query }}" target="_blank" class="boton boton--borde boton--chico">📄 Informe PDF</a>
+    <a href="{% url 'emprendimientos:exportar_csv' %}?{{ query }}" class="boton boton--borde boton--chico">⬇ Excel (CSV)</a>
+    {% if request.user.es_director or request.user.rol == "mentor" %}<a href="{% url 'emprendimientos:crear' %}" class="boton boton--naranja boton--chico">+ Registrar</a>{% endif %}
+  </div>
+</form>
+
+<div class="tarjeta tarjeta--tabla">
+  <table class="tabla">
+    <thead><tr><th>Emprendimiento</th><th>Emprendedor(a)</th><th>Etapa</th><th>Productos</th><th>Promedio</th><th></th></tr></thead>
+    <tbody>
+    {% for e in pagina %}
+      <tr>
+        <td><div class="persona"><div class="emp-tarjeta__logo emp-tarjeta__logo--mini emp-cat--{{ e.categoria }}">{% if e.logo %}<img src="{{ e.logo.url }}" alt="">{% else %}{{ e.emoji }}{% endif %}</div><div><b>{{ e.nombre }}</b><small>{{ e.get_categoria_display }}{% if not e.publicado %} · oculto{% endif %}</small></div></div></td>
+        <td>{{ e.dueno }}</td>
+        <td><span class="chip">{{ e.get_etapa_display }}</span></td>
+        <td>{{ e.n }}</td>
+        <td>{% if e.promedio %}${{ e.promedio|floatformat:0|intcomma }}{% else %}—{% endif %}</td>
+        <td class="derecha"><a href="{% url 'emprendimientos:detalle' e.pk %}" class="enlace">Ver</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="vacio"><span>🌱</span><p>No hay emprendimientos con estos filtros.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pagina.has_other_pages %}
+<nav class="paginacion">
+  {% if pagina.has_previous %}<a href="?q={{ f.q }}&categoria={{ f.categoria }}&etapa={{ f.etapa }}&p={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?q={{ f.q }}&categoria={{ f.categoria }}&etapa={{ f.etapa }}&p={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/app.css' %}">{% endblock %}
+{% block body_class %}pagina-auth{% endblock %}
+{% block scripts %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <aside class="auth__marca" aria-hidden="true">
+    <a href="{% url 'core:inicio' %}" class="nav__marca nav__marca--claro">
+      <img src="{% static 'core/img/simbolo.png' %}" alt="" width="44" height="44">
+      <span><small>Fundación</small>Manitas Unidas</span>
+    </a>
+    <div class="auth__orbita">
+      {% for i in "123456789012" %}<span class="orbita__punto" style="--i:{{ forloop.counter0 }}"></span>{% endfor %}
+      <div class="auth__centro"><img src="{% static 'core/img/simbolo.png' %}" alt=""></div>
+    </div>
+    <blockquote>“Con educación, propósito y acción, todo emprendedor puede transformar su vida y su comunidad.”</blockquote>
+  </aside>
+  <main class="auth__contenido">
+    <a href="{% url 'core:inicio' %}" class="volver">← Volver al inicio</a>
+    <div class="auth__caja">
+      {% if messages %}{% for m in messages %}<div class="alerta alerta--{{ m.tags|default:'info' }}">{{ m }}</div>{% endfor %}{% endif %}
+      {% block auth %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

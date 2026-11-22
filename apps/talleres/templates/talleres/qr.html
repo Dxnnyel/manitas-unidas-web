@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Asistencia · {{ t.titulo }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/app.css' %}">{% endblock %}
+{% block body_class %}pagina-qr{% endblock %}
+{% block scripts %}<script src="{% static 'core/js/app.js' %}" defer></script><script src="{% static 'talleres/talleres.js' %}" defer></script>{% endblock %}
+{% block content %}
+<main class="qr-pantalla" id="pantallaQR" data-taller="{{ t.pk }}">
+  <section class="qr-pantalla__izq">
+    <img src="{% static 'core/img/logo.jpg' %}" alt="Fundación Manitas Unidas" class="qr-pantalla__logo">
+    <p class="sobretitulo">{{ t.emoji }} {{ t.get_tema_display }}</p>
+    <h1>{{ t.titulo }}</h1>
+    <ol class="qr-pasos">
+      <li><span>1</span>Abre la cámara de tu celular</li>
+      <li><span>2</span>Apunta al código</li>
+      <li><span>3</span>Toca el enlace: ¡tu asistencia queda registrada!</li>
+    </ol>
+    <p class="qr-codigo">¿Sin cámara? Entra a la plataforma → Talleres → este taller.<br>Código: <b>{{ t.codigo }}</b></p>
+    {% if not t.checkin_abierto %}<div class="alerta alerta--warning">El registro abre 30 minutos antes del taller y cierra una hora después de terminar.</div>{% endif %}
+  </section>
+  <section class="qr-pantalla__der">
+    <div class="qr-caja">{{ qr|safe }}</div>
+    <div class="qr-contador"><b id="contadorQR">{{ asistieron|length }}</b> asistentes registrados</div>
+    <ul class="qr-llegadas" id="llegadas">
+      {% for i in asistieron|slice:":6" %}<li>✓ {{ i.usuario.first_name }} {{ i.usuario.last_name|slice:":1" }}.</li>{% endfor %}
+    </ul>
+  </section>
+  <div class="avisos" id="avisos"></div>
+</main>
+{% endblock %}

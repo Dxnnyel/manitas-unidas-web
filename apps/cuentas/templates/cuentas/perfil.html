@@ -1,0 +1,38 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block encabezado %}<h1>Mi perfil</h1><p>Así te verán en la comunidad.</p>{% endblock %}
+{% block app %}
+{% with u=request.user %}
+<div class="rejilla rejilla--form">
+  <form method="post" enctype="multipart/form-data" class="tarjeta formulario-app" novalidate>
+    {% csrf_token %}
+    <div class="perfil-foto">
+      {% if u.foto %}<img src="{{ u.foto.url }}" alt="" class="avatar avatar--xl">{% else %}<span class="avatar avatar--xl avatar--{% if u.es_equipo %}verde{% else %}naranja{% endif %}">{{ u.iniciales }}</span>{% endif %}
+      <div>
+        <label for="{{ form.foto.id_for_label }}" class="boton boton--borde boton--chico">Cambiar foto</label>
+        <input type="file" name="foto" id="{{ form.foto.id_for_label }}" accept="image/*" class="oculto">
+        {% if u.foto %}<label class="tenue"><input type="checkbox" name="foto-clear"> Quitar foto</label>{% endif %}
+        {% for e in form.foto.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      </div>
+    </div>
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.first_name %}
+      {% include "core/_campo.html" with campo=form.last_name %}
+    </div>
+    {% include "core/_campo.html" with campo=form.telefono %}
+    {% include "core/_campo.html" with campo=form.biografia %}
+    <button type="submit" class="boton boton--naranja">Guardar cambios</button>
+  </form>
+  <aside class="tarjeta tarjeta--ayuda">
+    <h3>Tu cuenta</h3>
+    <dl class="pre__datos">
+      <dt>Correo</dt><dd>{{ u.email }}</dd>
+      <dt>Rol</dt><dd><span class="chip chip--rol-{{ u.rol }}">{{ u.get_rol_display }}</span></dd>
+      <dt>Miembro desde</dt><dd>{{ u.date_joined|date:"j \d\e F \d\e Y" }}</dd>
+    </dl>
+    <a href="{% url 'cuentas:cambiar_contrasena' %}" class="boton boton--borde boton--chico">Cambiar contraseña</a>
+    <p class="tenue">🔒 Tus datos están protegidos según la Ley 1581 de 2012. Para pedir que los eliminemos escribe a {{ fmu.correo }}.</p>
+  </aside>
+</div>
+{% endwith %}
+{% endblock %}

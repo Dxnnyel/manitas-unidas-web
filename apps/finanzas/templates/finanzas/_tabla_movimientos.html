@@ -1,0 +1,18 @@
+{% load finanzas_extras %}
+<table class="tabla tabla--finanzas">
+  <thead><tr><th>N.º</th><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Tercero</th><th class="derecha">Valor</th></tr></thead>
+  <tbody>
+  {% for m in movs %}
+    <tr class="{% if m.anulado %}fila-anulada{% endif %}">
+      <td><a href="{% url 'finanzas:detalle' m.pk %}" class="enlace">{{ m.numero }}</a></td>
+      <td>{{ m.fecha|date:"j M Y" }}</td>
+      <td>{{ m.concepto }}{% if m.soporte %} <span title="Tiene soporte">📎</span>{% endif %}{% if m.anulado %} <span class="chip chip--descartada">Anulado</span>{% endif %}</td>
+      <td><span class="tipo-mov tipo-mov--{{ m.tipo }}">{% if m.es_ingreso %}▲{% else %}▼{% endif %}</span> {{ m.get_categoria_display }}</td>
+      <td>{{ m.tercero.nombre|default:"—" }}</td>
+      <td class="derecha monto {% if m.es_ingreso %}monto--ingreso{% else %}monto--egreso{% endif %}">{% if m.es_ingreso %}+{% else %}−{% endif %}{{ m.monto|cop }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6"><div class="vacio"><span>📒</span><p>No hay movimientos.</p></div></td></tr>
+  {% endfor %}
+  </tbody>
+</table>

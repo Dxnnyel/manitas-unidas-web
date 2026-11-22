@@ -1,0 +1,40 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}{% if producto %}Editar producto{% else %}Nuevo producto{% endif %}{% endblock %}
+{% block encabezado %}<h1>{% if producto %}Editar «{{ producto.nombre }}»{% else %}Nuevo producto{% endif %}</h1><p><a href="{% url 'emprendimientos:detalle' emp.pk %}" class="enlace">← {{ emp.nombre }}</a></p>{% endblock %}
+{% block app %}
+<form method="post" enctype="multipart/form-data" class="rejilla rejilla--form" novalidate>
+  {% csrf_token %}
+  <div class="tarjeta formulario-app">
+    <label class="subir subir--producto">
+      <input type="file" name="imagen" accept="image/*" class="oculto" data-vista="vista-prod">
+      <span class="subir__vista" id="vista-prod">{% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="">{% else %}📸{% endif %}</span>
+      <b>Foto del producto</b><small>Toca para elegir una imagen (máx. 5 MB)</small>
+    </label>
+    {% for e in form.imagen.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.nombre %}
+      <div class="campo">
+        <label for="{{ form.precio.id_for_label }}">Precio (COP) *</label>
+        <div class="con-prefijo"><span>$</span>{{ form.precio }}</div>
+        {% for e in form.precio.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      </div>
+    </div>
+    {% include "core/_campo.html" with campo=form.descripcion %}
+    {% include "core/_campo.html" with campo=form.disponible %}
+    {% include "core/_campo.html" with campo=form.destacado %}
+    <div class="acciones-form">
+      <button type="submit" class="boton boton--naranja">{% if producto %}Guardar cambios{% else %}Guardar producto{% endif %}</button>
+      {% if not producto %}<button type="submit" name="otro" value="1" class="boton boton--borde">Guardar y agregar otro</button>{% endif %}
+    </div>
+  </div>
+  <aside class="tarjeta tarjeta--ayuda consejos">
+    <h3>💡 ¿Cómo poner el precio?</h3>
+    <ul>
+      <li>Suma lo que te cuesta hacerlo (materiales, empaque, transporte).</li>
+      <li>Agrega el valor de tu tiempo: ¡tu trabajo también cuesta!</li>
+      <li>Mira cuánto cobran otros por algo parecido.</li>
+    </ul>
+    <p class="tenue">Marca un producto como <b>estrella</b> para que salga primero en tu vitrina.</p>
+  </aside>
+</form>
+{% endblock %}

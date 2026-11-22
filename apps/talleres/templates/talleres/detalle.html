@@ -1,0 +1,107 @@
+{% extends "panel/base_app.html" %}
+{% load static %}
+{% block titulo %}{{ t.titulo }}{% endblock %}
+{% block encabezado %}<h1>{{ t.titulo }}</h1><p><a href="{% url 'talleres:lista' %}" class="enlace">← Todos los talleres</a></p>{% endblock %}
+{% block app %}
+<section class="taller-cabecera emp-cat--{% if t.tema == 'finanzas' %}gastronomia{% elif t.tema == 'marketing' %}belleza{% elif t.tema == 'liderazgo' %}confeccion{% elif t.tema == 'sostenible' or t.tema == 'idea' %}agro{% elif t.tema == 'ferias' %}artesanias{% else %}otro{% endif %}">
+  {% if t.portada %}<img src="{{ t.portada.url }}" alt="" class="taller-cabecera__img">{% endif %}
+  <div class="taller-cabecera__contenido">
+    <div class="chips"><span class="chip">{{ t.emoji }} {{ t.get_tema_display }}</span><span class="chip">{{ t.get_modalidad_display }}</span><span class="chip chip--estado-{{ t.estado }}">{{ t.estado_txt }}</span></div>
+    <h2>{{ t.titulo }}</h2>
+    <div class="taller-datos">
+      <span>🗓️ <b>{{ t.inicio|date:"l j \d\e F" }}</b></span>
+      <span>🕒 {{ t.inicio|time:"g:i A"|lower }} – {{ t.fin|time:"g:i A"|lower }}</span>
+      {% if t.facilitador %}<span>👤 {{ t.facilitador }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="rejilla rejilla--form">
+  <div class="columna">
+    <section class="tarjeta">
+      <h3>Sobre el taller</h3>
+      <p class="texto-largo">{{ t.descripcion|linebreaksbr }}</p>
+      {% if t.lista_aprenderas %}
+      <h3>Lo que aprenderás</h3>
+      <ul class="aprenderas">{% for a in t.lista_aprenderas %}<li>{{ a }}</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+
+    {% if gestor %}
+    <section class="tarjeta" id="asistencia" data-taller="{{ t.pk }}" data-url="{% url 'talleres:marcar_asistencia' 0 %}">
+      {% csrf_token %}
+      <div class="tarjeta__cabeza">
+        <h3>Inscritos y asistencia</h3>
+        <span class="chip chip--inscrita"><b id="totalAsistencia">{{ asistieron }}</b> de {{ inscritos|length }} asistieron</span>
+      </div>
+      <div class="herramientas">
+        <a href="{% url 'talleres:qr' t.slug %}" target="_blank" class="boton boton--naranja boton--chico">📱 Pantalla QR de asistencia</a>
+        <a href="{% url 'talleres:exportar' t.slug %}" class="boton boton--borde boton--chico">⬇ Excel (CSV)</a>
+      </div>
+      {% if inscritos %}
+      <ul class="lista-asistencia">
+        {% for i in inscritos %}
+        <li data-ins="{{ i.pk }}" class="{% if i.asistio %}presente{% endif %}">
+          <label class="interruptor"><input type="checkbox" {% if i.asistio %}checked{% endif %} aria-label="Asistió {{ i.usuario }}"><span></span></label>
+          {% if i.usuario.foto %}<img src="{{ i.usuario.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--naranja">{{ i.usuario.iniciales }}</span>{% endif %}
+          <div><b>{{ i.usuario }}</b><small>{% with e=i.usuario.emprendimientos.first %}{% if e %}{{ e.nombre }} · {% endif %}{% endwith %}{{ i.usuario.telefono|default:i.usuario.email }}</small></div>
+          <small class="lista-asistencia__hora" data-hora>{% if i.asistio %}{% if i.registro_asistencia == "qr" %}📱{% else %}✍️{% endif %} {{ i.hora_asistencia|time:"g:i A"|lower }}{% endif %}</small>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="vacio"><span>🪑</span><p>Aún no hay inscritos.</p></div>{% endif %}
+      {% if espera %}
+      <h3 style="margin-top:1.2rem">Lista de espera ({{ espera|length }})</h3>
+      <ol class="lista-espera">{% for i in espera %}<li>{{ i.usuario }} <small class="tenue">· {{ i.creada|timesince }}</small></li>{% endfor %}</ol>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="columna">
+    <section class="tarjeta tarjeta--inscripcion">
+      <div class="cupo cupo--grande">
+        <div class="cupo__barra"><span style="width:{% widthratio t.inscritos_count t.cupo 100 %}%"></span></div>
+        <small>{% if t.cupos_libres %}<b>{{ t.cupos_libres }}</b> cupo{{ t.cupos_libres|pluralize }} disponible{{ t.cupos_libres|pluralize }} de {{ t.cupo }}{% else %}<b class="rojo">Cupos llenos</b> · hay lista de espera{% endif %}</small>
+      </div>
+
+      {% if t.cancelado %}
+        <div class="alerta alerta--error">Este taller fue cancelado.</div>
+      {% elif mi %}
+        {% if mi.estado == "inscrito" %}
+          <div class="inscrito-ok"><span>🎉</span><div><b>¡Estás inscrito(a)!</b><small>Te esperamos{% if t.modalidad != "virtual" %} en {{ t.lugar }}{% endif %}.</small></div></div>
+          {% if mi.asistio %}<p class="chip chip--inscrita">✓ Tu asistencia quedó registrada</p>{% endif %}
+          {% if t.enlace_virtual and t.modalidad != "presencial" and t.estado != "finalizado" %}<a href="{{ t.enlace_virtual }}" target="_blank" rel="noopener" class="boton boton--naranja boton--ancho">💻 Entrar a la clase virtual</a>{% endif %}
+          {% if mi.asistio and t.estado == "finalizado" %}<a href="{% url 'talleres:constancia' t.slug %}" target="_blank" class="boton boton--naranja boton--ancho">📄 Descargar constancia</a>{% endif %}
+        {% else %}
+          <div class="inscrito-ok inscrito-ok--espera"><span>⏳</span><div><b>Estás en lista de espera</b><small>Posición {{ posicion }}. Si alguien cancela, entras automáticamente y te avisamos.</small></div></div>
+        {% endif %}
+        {% if t.estado == "proximo" %}
+        <form method="post" action="{% url 'talleres:cancelar_inscripcion' t.slug %}">{% csrf_token %}<button class="boton boton--borde boton--chico boton--ancho">Cancelar mi inscripción</button></form>
+        {% endif %}
+      {% elif t.acepta_inscripciones and not gestor %}
+        <form method="post" action="{% url 'talleres:inscribir' t.slug %}">{% csrf_token %}<button class="boton boton--naranja boton--ancho">{% if t.cupos_libres %}Inscribirme gratis{% else %}Unirme a la lista de espera{% endif %}</button></form>
+      {% endif %}
+
+      <dl class="pre__datos" style="margin-top:1.2rem">
+        <dt>Modalidad</dt><dd>{{ t.get_modalidad_display }}</dd>
+        {% if t.lugar %}<dt>Lugar</dt><dd>{{ t.lugar }}</dd>{% endif %}
+        <dt>Duración</dt><dd>{{ t.duracion_min }} minutos</dd>
+        {% if t.material %}<dt>Material</dt><dd>{% if mi or gestor %}<a href="{{ t.material.url }}" target="_blank" class="enlace">Descargar ↓</a>{% else %}Disponible para inscritos{% endif %}</dd>{% endif %}
+      </dl>
+    </section>
+
+    {% if gestor %}
+    <section class="tarjeta">
+      <h3>Gestión</h3>
+      <div class="acciones-form">
+        <a href="{% url 'talleres:editar' t.slug %}" class="boton boton--borde boton--chico">Editar</a>
+        <form method="post" action="{% url 'talleres:cancelar_taller' t.slug %}">{% csrf_token %}<button class="boton boton--borde boton--chico">{% if t.cancelado %}Reactivar taller{% else %}Cancelar taller{% endif %}</button></form>
+      </div>
+      {% if t.publicado %}<p class="tenue" style="margin-top:.8rem">Página pública: <a class="enlace" href="{{ t.get_absolute_url }}" target="_blank">ver ↗</a></p>{% endif %}
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'talleres/talleres.js' %}" defer></script>{% endblock %}

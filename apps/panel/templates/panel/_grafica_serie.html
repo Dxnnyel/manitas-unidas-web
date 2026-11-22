@@ -1,0 +1,19 @@
+{% comment %}Gráfica de columnas de una sola serie. Variables: s (puntos, ejes, total), titulo, sub, unidad{% endcomment %}
+<section class="tarjeta grafica">
+  <div class="tarjeta__cabeza"><div><h3>{{ titulo }}</h3><small class="tenue">{{ sub }}</small></div><b class="grafica__total">{{ s.total }}</b></div>
+  <div class="grafica__area grafica__area--baja" role="img" aria-label="{{ titulo }}. Los valores están en la tabla de abajo.">
+    <div class="grafica__ejes" aria-hidden="true">{% for e in s.ejes %}<div class="grafica__linea"><span>{{ e.txt }}</span></div>{% endfor %}</div>
+    <div class="grafica__columnas">
+      {% for p in s.puntos %}
+      <div class="grafica__mes" tabindex="0">
+        <div class="grafica__barras"><span class="col-graf col-graf--serie" style="height:{{ p.alto|stringformat:'.2f' }}%"></span></div>
+        <span class="grafica__etiqueta">{{ p.etiqueta }}</span>
+        <div class="grafica__tooltip" role="tooltip"><b>{{ p.titulo }}</b><span>{{ p.valor }} {% if p.valor == 1 %}{{ unidad }}{% else %}{{ unidad }}{% if unidad == "emprendedor" %}es{% else %}s{% endif %}{% endif %}</span></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <details class="tabla-datos"><summary>Ver los datos en tabla</summary>
+    <table class="tabla"><thead><tr><th>Mes</th><th class="derecha">Cantidad</th></tr></thead><tbody>{% for p in s.puntos %}<tr><td>{{ p.titulo }}</td><td class="derecha">{{ p.valor }}</td></tr>{% endfor %}</tbody></table>
+  </details>
+</section>

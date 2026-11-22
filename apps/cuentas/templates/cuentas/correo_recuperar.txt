@@ -1,0 +1,13 @@
+{% autoescape off %}Hola {{ user.first_name }},
+
+Recibimos una solicitud para crear o cambiar la contraseña de tu cuenta en la plataforma de la Fundación Manitas Unidas.
+
+Entra a este enlace para crear tu contraseña:
+{{ protocol }}://{{ domain }}{% url 'cuentas:recuperar_confirmar' uidb64=uid token=token %}
+
+Tu usuario es: {{ user.email }}
+
+Si no fuiste tú, ignora este mensaje.
+
+Fundación Manitas Unidas
+{% endautoescape %}

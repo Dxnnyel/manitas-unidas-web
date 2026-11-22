@@ -1,0 +1,47 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block encabezado %}<h1>{{ titulo }}</h1><p><a href="{% url 'panel:equipo' %}" class="enlace">← Volver a usuarios</a></p>{% endblock %}
+{% block app %}
+<div class="rejilla rejilla--form">
+  <form method="post" class="tarjeta formulario-app" novalidate>
+    {% csrf_token %}
+    {% if pre %}<div class="alerta alerta--info">Creando cuenta a partir de la preinscripción de <b>{{ pre.nombre }}</b>. Al guardar, quedará como «Inscrita».</div>{% endif %}
+    {% if form.non_field_errors %}<div class="alerta alerta--error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.first_name %}
+      {% include "core/_campo.html" with campo=form.last_name %}
+    </div>
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.email %}
+      {% include "core/_campo.html" with campo=form.telefono %}
+    </div>
+    <fieldset class="campo">
+      <legend>Rol *</legend>
+      <div class="opciones">
+        {% for radio in form.rol %}<label class="opcion">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+      </div>
+      {% for e in form.rol.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    </fieldset>
+    {% include "core/_campo.html" with campo=form.is_active %}
+    <button type="submit" class="boton boton--naranja">{% if usuario %}Guardar cambios{% else %}Crear cuenta y enviar invitación{% endif %}</button>
+  </form>
+
+  <aside class="tarjeta tarjeta--ayuda">
+    <h3>¿Qué puede hacer cada rol?</h3>
+    <dl class="roles">
+      <dt><span class="chip chip--rol-director">Director(a)</span></dt><dd>Todo: gestiona usuarios, preinscripciones y finanzas.</dd>
+      <dt><span class="chip chip--rol-mentor">Mentor(a)</span></dt><dd>Atiende preinscripciones y videollamadas, acompaña emprendedores.</dd>
+      <dt><span class="chip chip--rol-contador">Contador(a)</span></dt><dd>Registra donaciones, ingresos y egresos.</dd>
+      <dt><span class="chip chip--rol-emprendedor">Emprendedor(a)</span></dt><dd>Usa el chat, talleres y pide ayuda por videollamada.</dd>
+    </dl>
+    {% if not usuario %}
+    <p class="tenue">🔒 No escribes contraseñas por nadie: la persona recibe un correo para crear la suya.</p>
+    {% else %}
+    <form method="post" action="{% url 'panel:miembro_reenviar' usuario.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="boton boton--borde boton--chico">Reenviar enlace de contraseña</button>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

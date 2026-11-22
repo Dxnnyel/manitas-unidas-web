@@ -1,0 +1,38 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Usuarios y equipo{% endblock %}
+{% block encabezado %}<h1>Usuarios y equipo</h1><p>Crea cuentas, asigna roles y activa o desactiva accesos.</p>{% endblock %}
+{% block app %}
+<div class="herramientas">
+  <div class="filtros">
+    <a href="?" class="filtro {% if not rol %}activo{% endif %}">Todos</a>
+    {% for valor, nombre in roles %}
+      <a href="?rol={{ valor }}" class="filtro {% if rol == valor %}activo{% endif %}">{{ nombre }} <em>{% for k, v in conteo.items %}{% if k == valor %}{{ v }}{% endif %}{% endfor %}</em></a>
+    {% endfor %}
+  </div>
+  <form class="buscar" method="get">
+    {% if rol %}<input type="hidden" name="rol" value="{{ rol }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre, correo o teléfono" aria-label="Buscar">
+  </form>
+  <a href="{% url 'panel:miembro_crear' %}" class="boton boton--naranja boton--chico">+ Nueva cuenta</a>
+</div>
+
+<div class="tarjeta tarjeta--tabla">
+  <table class="tabla">
+    <thead><tr><th>Persona</th><th>Rol</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for m in pagina %}
+      <tr>
+        <td><div class="persona">{% if m.foto %}<img src="{{ m.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--{% if m.es_equipo %}verde{% else %}naranja{% endif %}">{{ m.iniciales }}</span>{% endif %}<div><b>{{ m }}</b><small>{{ m.email }}</small></div></div></td>
+        <td><span class="chip chip--rol-{{ m.rol }}">{{ m.get_rol_display }}</span></td>
+        <td>{{ m.telefono|default:"—" }}</td>
+        <td>{% if not m.is_active %}<span class="chip chip--descartada">Inactiva</span>{% elif not m.has_usable_password %}<span class="chip chip--nueva">Invitación enviada</span>{% else %}<span class="chip chip--inscrita">Activa</span>{% endif %}</td>
+        <td class="derecha"><a href="{% url 'panel:miembro_editar' m.pk %}" class="enlace">Editar</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5"><div class="vacio"><span>🔎</span><p>No encontramos personas con ese filtro.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "panel/_paginacion.html" %}
+{% endblock %}

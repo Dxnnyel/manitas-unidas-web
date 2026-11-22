@@ -1,0 +1,74 @@
+# Blueprint de Render – Fundación Manitas Unidas
+# En Render: New → Blueprint → elegir este repositorio. Render crea los 3 servicios solo.
+# Costo aproximado (nov. 2026): web 7 USD + disco 2 GB 0,50 USD + PostgreSQL 6 USD + Key Value gratis ≈ 13,5 USD/mes.
+
+services:
+  - type: web
+    name: fmu-plataforma
+    runtime: python
+    region: virginia            # el más cercano a Colombia
+    plan: 0.5c-512mb            # "Starter": siempre encendido (el plan gratis se duerme y no permite disco)
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    preDeployCommand: python manage.py migrate --noinput && python manage.py crear_director
+    startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    healthCheckPath: /salud/
+    disk:
+      name: archivos
+      mountPath: /var/data
+      sizeGB: 2                 # fotos y soportes contables; se puede ampliar después
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fmu-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: fmu-tiempo-real
+          property: connectionString
+      - key: MEDIA_ROOT
+        value: /var/data/media
+      - key: PRIVADO_ROOT
+        value: /var/data/privado
+      - key: SERVIR_MEDIA
+        value: "True"
+      # Se piden al crear el Blueprint (se pueden dejar en blanco y llenar después en Environment)
+      - key: DIRECTOR_EMAIL
+        sync: false
+      - key: DIRECTOR_PASSWORD
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: ADMINS
+        sync: false
+      - key: VIDEO_PROVEEDOR
+        value: jitsi
+      - key: DAILY_API_KEY
+        sync: false
+
+  - type: keyvalue
+    name: fmu-tiempo-real
+    region: virginia
+    plan: free                  # para el chat y avisos en vivo; no guarda datos permanentes
+    ipAllowList: []             # solo accesible desde los servicios de Render
+
+databases:
+  - name: fmu-db
+    region: virginia
+    plan: 0.1c-256mb            # "Basic 256 MB" ≈ 6 USD/mes, con copias automáticas
+    databaseName: manitas_unidas
+    user: fmu

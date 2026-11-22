@@ -1,0 +1,64 @@
+{% extends "panel/base_app.html" %}
+{% load finanzas_extras %}
+{% block titulo %}Impacto{% endblock %}
+{% block encabezado %}<h1>Indicadores de impacto</h1><p>Lo que la fundación está logrando, en cifras. Actualizado {{ d.generado|date:"j \d\e F, g:i A" }}.</p>{% endblock %}
+{% block app %}
+<div class="herramientas">
+  <a href="{% url 'panel:impacto_pdf' %}" target="_blank" class="boton boton--naranja boton--chico">📄 Informe de impacto (PDF) para aliados</a>
+  <span class="tenue">Ideal para la asamblea, la junta, convocatorias y donantes.</span>
+</div>
+
+<h2 class="titulo-bloque">🌱 Emprendedores y emprendimientos</h2>
+<section class="kpis">
+  <article class="kpi"><p>Emprendedores acompañados</p><b>{{ d.emprendedores }}</b><small>+{{ d.emprendedores_mes }} este mes</small></article>
+  <article class="kpi"><p>Emprendimientos registrados</p><b>{{ d.emprendimientos }}</b><small>{{ d.emprendimientos_publicados }} en la vitrina pública</small></article>
+  <article class="kpi"><p>Productos y servicios</p><b>{{ d.productos }}</b><small>{{ d.pct_con_emprendimiento }}% de emprendedores con su negocio registrado</small></article>
+  <article class="kpi"><p>Formalizados</p><b>{{ d.formalizados }}</b><small>emprendimientos con trámites al día</small></article>
+</section>
+
+<div class="rejilla" style="align-items:start">
+  {% include "panel/_grafica_serie.html" with s=d.serie_emprendedores titulo="Nuevos emprendedores por mes" sub="Registros en la plataforma, últimos 12 meses" unidad="emprendedor" %}
+  <section class="tarjeta">
+    <h3>¿En qué etapa están los negocios?</h3>
+    <small class="tenue">Del sueño a la formalización</small>
+    <ul class="embudo">
+      {% for e in d.etapas %}<li><span class="embudo__nombre">{{ e.nombre }}</span><span class="embudo__pista"><span class="embudo__barra" style="width:{{ e.pct|stringformat:'.2f' }}%"></span></span><b>{{ e.n }}</b></li>{% endfor %}
+    </ul>
+    <h3 style="margin-top:1.4rem">Sectores</h3>
+    <ul class="barras-h">
+      {% for c in d.por_categoria %}<li title="{{ c.nombre }}: {{ c.n }}"><span class="barras-h__nombre">{{ c.nombre }}</span><span class="barras-h__pista"><span class="barras-h__barra barras-h__barra--ingreso" style="width:{{ c.pct|stringformat:'.2f' }}%"></span></span><span class="barras-h__valor">{{ c.n }} <small>{{ c.pct|floatformat:0 }}%</small></span></li>{% empty %}<li class="tenue">Aún no hay emprendimientos.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<h2 class="titulo-bloque">🎓 Formación</h2>
+<section class="kpis">
+  <article class="kpi"><p>Talleres realizados</p><b>{{ d.talleres_realizados }}</b><small>{{ d.talleres_proximos }} programado{{ d.talleres_proximos|pluralize }}</small></article>
+  <article class="kpi"><p>Personas formadas</p><b>{{ d.asistentes_unicos }}</b><small>{{ d.asistencias }} asistencias en total</small></article>
+  <article class="kpi"><p>Horas de formación</p><b>{{ d.horas_formacion }}</b><small>horas-persona entregadas</small></article>
+  <article class="kpi"><p>Asistencia promedio</p><b>{% if d.asistencia_pct is not None %}{{ d.asistencia_pct }}%{% else %}—{% endif %}</b><small>de inscritos que llegaron</small></article>
+</section>
+<div class="rejilla" style="align-items:start">
+  {% include "panel/_grafica_serie.html" with s=d.serie_asistencias titulo="Asistencias a talleres por mes" sub="Registros de asistencia (QR o manual), últimos 12 meses" unidad="asistencia" %}
+  <section class="tarjeta">
+    <h3>💬 Acompañamiento y comunidad</h3>
+    <dl class="indicadores">
+      <div><dt>Asesorías por videollamada</dt><dd>{{ d.videollamadas }} <small>{{ d.videollamadas_30 }} en los últimos 30 días</small></dd></div>
+      <div><dt>Minutos de mentoría</dt><dd>{{ d.minutos_acompanamiento }}</dd></div>
+      <div><dt>Satisfacción</dt><dd>{% if d.calificacion %}{{ d.calificacion|floatformat:1 }} <span class="estrellas-fijas"><i class="activa">★</i></span> <small>de 5</small>{% else %}—{% endif %}</dd></div>
+      <div><dt>Tiempo promedio de atención</dt><dd>{% if d.espera_min is not None %}{{ d.espera_min }} min{% else %}—{% endif %} <small>{{ d.sin_atender }} sin atender</small></dd></div>
+      <div><dt>Mensajes en la comunidad</dt><dd>{{ d.mensajes_30 }} <small>{{ d.conversan_30 }} personas activas (30 días)</small></dd></div>
+      <div><dt>Preinscripciones desde la web</dt><dd>{{ d.preinscripciones }} <small>{% if d.conversion_pct is not None %}{{ d.conversion_pct }}% ya inscritas{% endif %}</small></dd></div>
+    </dl>
+  </section>
+</div>
+
+{% if request.user.es_director %}
+<h2 class="titulo-bloque">💰 Uso de los recursos · {{ d.anio }}</h2>
+<section class="kpis kpis--3">
+  <article class="kpi"><p>Recursos recibidos</p><b>{{ d.ingresos_anio|cop }}</b><span class="kpi__marca kpi__marca--ingreso" aria-hidden="true"></span></article>
+  <article class="kpi"><p>Recursos ejecutados</p><b>{{ d.egresos_anio|cop }}</b><span class="kpi__marca kpi__marca--egreso" aria-hidden="true"></span></article>
+  <article class="kpi"><p>Invertido directo en formación y emprendedores</p><b>{{ d.invertido_directo|cop }}</b><small>{% if d.pct_directo is not None %}{{ d.pct_directo }}% de lo ejecutado{% endif %}</small></article>
+</section>
+{% endif %}
+{% endblock %}

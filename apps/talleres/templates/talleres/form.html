@@ -1,0 +1,50 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}{% if t %}Editar taller{% else %}Programar taller{% endif %}{% endblock %}
+{% block encabezado %}<h1>{% if t %}Editar «{{ t.titulo }}»{% else %}Programar un taller{% endif %}</h1><p><a href="{% if t %}{% url 'talleres:detalle' t.slug %}{% else %}{% url 'talleres:lista' %}{% endif %}" class="enlace">← Volver</a></p>{% endblock %}
+{% block app %}
+<form method="post" enctype="multipart/form-data" class="rejilla rejilla--form" novalidate>
+  {% csrf_token %}
+  <div class="tarjeta formulario-app">
+    {% if form.non_field_errors %}<div class="alerta alerta--error">{{ form.non_field_errors }}</div>{% endif %}
+    <h3 class="form-seccion">1. ¿De qué se trata?</h3>
+    {% include "core/_campo.html" with campo=form.titulo %}
+    <div class="campo"><label for="{{ form.tema.id_for_label }}">Tema *</label>{{ form.tema }}{% for e in form.tema.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+    {% include "core/_campo.html" with campo=form.descripcion %}
+    {% include "core/_campo.html" with campo=form.aprenderas %}
+
+    <h3 class="form-seccion">2. ¿Cuándo y dónde?</h3>
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.inicio %}
+      {% include "core/_campo.html" with campo=form.duracion_min %}
+    </div>
+    <fieldset class="campo"><legend>Modalidad *</legend>
+      <div class="opciones">{% for r in form.modalidad %}<label class="opcion">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+    </fieldset>
+    {% include "core/_campo.html" with campo=form.lugar %}
+    {% include "core/_campo.html" with campo=form.enlace_virtual %}
+
+    <h3 class="form-seccion">3. Cupo y facilitador</h3>
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.cupo %}
+      <div class="campo"><label for="{{ form.facilitador.id_for_label }}">Facilitador(a)</label>{{ form.facilitador }}</div>
+    </div>
+    <div class="campo-doble">
+      <div class="campo"><label for="{{ form.portada.id_for_label }}">Imagen de portada</label>{{ form.portada }}{% for e in form.portada.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+      <div class="campo"><label for="{{ form.material.id_for_label }}">Material (PDF)</label>{{ form.material }}{% for e in form.material.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+    </div>
+    {% include "core/_campo.html" with campo=form.publicado %}
+    {% include "core/_campo.html" with campo=form.anunciar %}
+    <button type="submit" class="boton boton--naranja">{% if t %}Guardar cambios{% else %}Programar taller{% endif %}</button>
+  </div>
+  <aside class="tarjeta tarjeta--ayuda consejos">
+    <h3>💡 Consejos</h3>
+    <ul>
+      <li><b>Título concreto:</b> lo que la persona logra («Precios que sí dejan ganancia»).</li>
+      <li><b>Lo que aprenderán:</b> 3 a 5 puntos, uno por línea.</li>
+      <li>El <b>enlace virtual</b> solo lo ven las personas inscritas.</li>
+      <li>Si el cupo se llena, la gente queda en <b>lista de espera</b> y entra sola cuando alguien cancela.</li>
+      <li>El día del taller abre la <b>pantalla QR</b>: cada asistente la escanea con su celular y su asistencia queda registrada.</li>
+    </ul>
+  </aside>
+</form>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "panel/base_app.html" %}
+{% load static %}
+{% block titulo %}Videollamadas{% endblock %}
+{% block encabezado %}<h1>Videollamadas de ayuda</h1><p>Las solicitudes de los emprendedores aparecen aquí en tiempo real.</p>{% endblock %}
+{% block app %}
+<div id="bandejaVideo">
+  {% if not request.user.disponible %}
+  <div class="alerta alerta--warning aviso-disponible">
+    <span>🌙 Estás como <b>no disponible</b>: no te sonarán las solicitudes en otras pantallas. Puedes atender desde aquí igual.</span>
+    <form method="post" action="{% url 'cuentas:disponibilidad' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="boton boton--naranja boton--chico">Ponerme disponible</button></form>
+  </div>
+  {% endif %}
+
+  <section class="stats">
+    <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="video" %}</span><div><b>{{ stats.total }}</b><p>Llamadas (30 días)</p></div></article>
+    <article class="stat stat--verde"><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="corazon" %}</span><div><b>{{ stats.mias }}</b><p>Atendidas por ti</p></div></article>
+    <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="escudo" %}</span><div><b>{% if stats.promedio %}{{ stats.promedio|floatformat:1 }} ★{% else %}—{% endif %}</b><p>Calificación promedio</p></div></article>
+    <article class="stat stat--verde"><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="calendario" %}</span><div><b>{{ stats.sin_atender }}</b><p>Sin atender (vencidas)</p></div></article>
+  </section>
+
+  <div class="rejilla rejilla--video">
+    <section class="tarjeta">
+      <div class="tarjeta__cabeza"><h3>Esperando atención</h3><span class="punto-vivo"></span></div>
+      <div id="listaPendientes" class="pendientes">
+        {% for p in pendientes %}
+        <article class="pendiente" data-id="{{ p.pk }}">
+          <span class="pendiente__emoji">{{ p.emoji }}</span>
+          <div class="pendiente__texto">
+            <b>{{ p.emprendedor }}</b>
+            <small>{{ p.get_motivo_display }}{% with e=p.emprendedor.emprendimientos.first %}{% if e %} · {{ e.nombre }}{% endif %}{% endwith %}</small>
+            {% if p.descripcion %}<p>“{{ p.descripcion }}”</p>{% endif %}
+            <small class="pendiente__estado" data-creada="{{ p.creada.isoformat }}"></small>
+          </div>
+          <button type="button" class="boton boton--naranja boton--chico">📹 Atender</button>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="vacio" id="pendientesVacio" {% if pendientes %}hidden{% endif %}><span>☕</span><p>No hay solicitudes en espera. Cuando alguien pida ayuda aparecerá aquí al instante.</p></div>
+    </section>
+
+    <aside class="tarjeta">
+      <h3>En curso</h3>
+      {% if en_curso %}
+      <ul class="lista-personas lista-personas--compacta">
+        {% for c in en_curso %}<li><span class="avatar avatar--naranja">{{ c.emprendedor.iniciales }}</span><div><b>{{ c.emprendedor }}</b><small>con {{ c.atendida_por }} · desde {{ c.aceptada_en|time:"g:i A" }}</small></div>{% if c.atendida_por == request.user or request.user.es_director %}<a href="{% url 'videollamadas:sala' c.pk %}" class="enlace">Entrar</a>{% endif %}</li>{% endfor %}
+      </ul>
+      {% else %}<p class="tenue">Ninguna llamada en curso.</p>{% endif %}
+      <h3 style="margin-top:1.2rem">Disponibles ahora</h3>
+      {% if disponibles %}<div class="chips">{% for d in disponibles %}<span class="chip chip--inscrita">● {{ d.first_name }}</span>{% endfor %}</div>
+      {% else %}<p class="tenue">Nadie está como disponible.</p>{% endif %}
+    </aside>
+  </div>
+
+  <section class="tarjeta tarjeta--tabla" style="margin-top:1.3rem">
+    <table class="tabla">
+      <thead><tr><th>Emprendedor(a)</th><th>Tema</th><th>Atendió</th><th>Fecha</th><th>Duración</th><th>Calificación</th><th>Estado</th></tr></thead>
+      <tbody>
+      {% for h in historial %}
+        <tr>
+          <td><b>{{ h.emprendedor }}</b></td>
+          <td>{{ h.emoji }} {{ h.get_motivo_display }}</td>
+          <td>{{ h.atendida_por|default:"—" }}</td>
+          <td>{{ h.creada|date:"j M, g:i A" }}</td>
+          <td>{% if h.duracion_min %}{{ h.duracion_min }} min{% else %}—{% endif %}</td>
+          <td>{% if h.calificacion %}<span class="estrellas-fijas">{% for i in "12345" %}<i class="{% if forloop.counter <= h.calificacion %}activa{% endif %}">★</i>{% endfor %}</span>{% if h.comentario %}<small class="tenue" title="{{ h.comentario }}"> 💬</small>{% endif %}{% else %}—{% endif %}</td>
+          <td><span class="chip chip--video-{{ h.estado }}">{{ h.get_estado_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7"><div class="vacio"><span>📹</span><p>Aún no hay historial de videollamadas.</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<template id="plantillaPendiente">
+  <article class="pendiente">
+    <span class="pendiente__emoji" data-emoji></span>
+    <div class="pendiente__texto"><b data-nombre></b><small data-motivo></small><p data-desc></p><small class="pendiente__estado" data-creada></small></div>
+    <button type="button" class="boton boton--naranja boton--chico">📹 Atender</button>
+  </article>
+</template>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'videollamadas/video.js' %}" defer></script>{% endblock %}

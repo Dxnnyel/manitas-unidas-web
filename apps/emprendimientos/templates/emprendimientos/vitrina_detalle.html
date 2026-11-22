@@ -1,0 +1,69 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+{% block title %}{{ emp.nombre }} · Vitrina Manitas Unidas{% endblock %}
+{% block content %}
+{% include "core/_nav_publico.html" %}
+<main class="ficha">
+  <section class="ficha__portada emp-cat--{{ emp.categoria }}">
+    {% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}<span class="emp-tarjeta__emoji">{{ emp.emoji }}</span>{% endif %}
+  </section>
+  <div class="contenedor">
+    <section class="ficha__cabeza revelar">
+      <div class="emp-tarjeta__logo emp-tarjeta__logo--xl emp-cat--{{ emp.categoria }}">{% if emp.logo %}<img src="{{ emp.logo.url }}" alt="Logo de {{ emp.nombre }}">{% else %}{{ emp.nombre|slice:":1"|upper }}{% endif %}</div>
+      <div class="ficha__titulo">
+        <p class="sobretitulo">{{ emp.emoji }} {{ emp.get_categoria_display }}</p>
+        <h1>{{ emp.nombre }}</h1>
+        {% if emp.eslogan %}<p class="ficha__eslogan">{{ emp.eslogan }}</p>{% endif %}
+        <p class="tenue">📍 {% if emp.barrio %}{{ emp.barrio }}, {% endif %}{{ emp.municipio }} · Emprendimiento acompañado por la Fundación Manitas Unidas</p>
+      </div>
+      <div class="ficha__contacto">
+        {% if emp.whatsapp %}<a href="https://wa.me/{{ emp.whatsapp_internacional }}?text={{ 'Hola! Vi tu emprendimiento en la vitrina de la Fundación Manitas Unidas'|urlencode }}" target="_blank" rel="noopener" class="boton boton--whatsapp">💬 Escribir por WhatsApp</a>{% endif %}
+        {% if user.is_authenticated and user != emp.dueno %}<a href="{% url 'chat:con_usuario' emp.dueno.pk %}" class="boton boton--borde boton--chico">Chatear en la plataforma</a>{% endif %}
+        <div class="ficha__redes">
+          {% if emp.instagram %}<a href="https://instagram.com/{{ emp.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+          {% if emp.facebook %}<a href="{{ emp.facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        </div>
+      </div>
+    </section>
+
+    <div class="ficha__grid">
+      <section>
+        <h2 class="ficha__h2">Productos</h2>
+        {% if productos %}
+        <div class="productos-rejilla productos-rejilla--publica">
+          {% for p in productos %}
+          <article class="prod revelar" style="--d:{{ forloop.counter0 }}">
+            <div class="prod__foto">{% include "emprendimientos/_producto_imagen.html" %}{% if p.destacado %}<span class="prod__estrella">★ Favorito</span>{% endif %}</div>
+            <div class="prod__cuerpo">
+              <h4>{{ p.nombre }}</h4>
+              {% if p.descripcion %}<p>{{ p.descripcion|truncatewords:20 }}</p>{% endif %}
+              <div class="prod__fila">
+                <b class="prod__precio">${{ p.precio|intcomma }}</b>
+                {% if emp.whatsapp %}<a class="prod__pedir" target="_blank" rel="noopener" href="https://wa.me/{{ emp.whatsapp_internacional }}?text={% filter urlencode %}Hola! Me interesa: {{ p.nombre }} (${{ p.precio|intcomma }}). Lo vi en la vitrina de Manitas Unidas.{% endfilter %}">Pedir</a>{% endif %}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="vacio"><span>🛍️</span><p>Este emprendimiento aún no ha publicado productos.</p></div>
+        {% endif %}
+      </section>
+      <aside class="ficha__sobre revelar">
+        <h2 class="ficha__h2">Nuestra historia</h2>
+        <p>{{ emp.descripcion|linebreaksbr }}</p>
+        <p class="chip chip--inscrita">{{ emp.get_etapa_display }}</p>
+      </aside>
+    </div>
+
+    {% if otros %}
+    <section class="ficha__otros">
+      <h2 class="ficha__h2">Más de {{ emp.get_categoria_display|lower }}</h2>
+      <div class="vitrina-rejilla">{% for emp in otros %}{% include "emprendimientos/_tarjeta_vitrina.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+    <p class="centrado"><a href="{% url 'emprendimientos:vitrina' %}" class="boton boton--borde">← Volver a la vitrina</a></p>
+  </div>
+</main>
+{% include "core/_pie_publico.html" %}
+{% endblock %}

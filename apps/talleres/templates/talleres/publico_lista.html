@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block title %}Talleres gratuitos para emprendedores · Fundación Manitas Unidas{% endblock %}
+{% block content %}
+{% include "core/_nav_publico.html" %}
+<main>
+  <section class="vitrina-hero">
+    <div class="hero__fondo" aria-hidden="true"><span class="mancha mancha--1"></span><span class="mancha mancha--2"></span></div>
+    <div class="contenedor">
+      <p class="etiqueta revelar"><span class="punto-vivo"></span> Presenciales y virtuales</p>
+      <h1 class="revelar">Talleres para <span class="resaltado">hacer crecer</span> tu negocio</h1>
+      <p class="hero__sub revelar">Aprende de forma práctica con el acompañamiento de la Fundación Manitas Unidas. Al terminar recibes tu constancia de participación.</p>
+    </div>
+  </section>
+  <section class="seccion seccion--vitrina">
+    <div class="contenedor">
+      {% if talleres %}
+      <div class="talleres-lista talleres-lista--publica">{% for t in talleres %}{% include "talleres/_tarjeta.html" with publico=True %}{% endfor %}</div>
+      {% else %}
+      <div class="vacio vacio--grande"><span>📅</span><p>Pronto publicaremos nuevos talleres. Crea tu cuenta y te avisamos.</p></div>
+      {% endif %}
+      <div class="vitrina-cta revelar">
+        <div><h2>¿Quieres participar?</h2><p>Crea tu cuenta gratis y reserva tu cupo en segundos.</p></div>
+        <a href="{% url 'cuentas:registro' %}" class="boton boton--blanco">Crear mi cuenta</a>
+      </div>
+    </div>
+  </section>
+</main>
+{% include "core/_pie_publico.html" %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}Talleres{% endblock %}
+{% block encabezado %}<h1>Talleres</h1><p>{% if gestor %}Programa talleres, gestiona inscripciones y toma asistencia.{% else %}Aprende, conecta y haz crecer tu negocio.{% endif %}</p>{% endblock %}
+{% block app %}
+{% if gestor %}
+<section class="stats">
+  <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="calendario" %}</span><div><b>{{ stats.proximos }}</b><p>Próximos talleres</p></div></article>
+  <article class="stat stat--verde"><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="perfil" %}</span><div><b>{{ stats.inscritos }}</b><p>Inscritos en próximos</p></div></article>
+  <article class="stat stat--naranja"><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="escudo" %}</span><div><b>{% if stats.asistencia is not None %}{{ stats.asistencia }}%{% else %}—{% endif %}</b><p>Asistencia histórica</p></div></article>
+  <article class="stat stat--verde"><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="semilla" %}</span><div><b>{{ stats.realizados }}</b><p>Talleres realizados</p></div></article>
+</section>
+<div class="herramientas"><a href="{% url 'talleres:crear' %}" class="boton boton--naranja boton--chico">+ Programar taller</a></div>
+{% else %}
+<section class="bienvenida bienvenida--verde">
+  <div>
+    <p class="sobretitulo sobretitulo--claro">Tu camino de aprendizaje</p>
+    <h2>{% if asistidos %}¡Llevas {{ asistidos }} taller{{ asistidos|pluralize:"es" }}! 🎓{% else %}Tu primer taller te espera 🌱{% endif %}</h2>
+    <p>Inscríbete, asiste y descarga tu constancia de participación. Cada taller suma a tu crecimiento.</p>
+  </div>
+  <div class="medallas" aria-hidden="true">
+    {% for i in "12345" %}<span class="medalla {% if forloop.counter <= asistidos %}medalla--ganada{% endif %}">{% if forloop.counter <= asistidos %}🏅{% else %}○{% endif %}</span>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<h2 class="titulo-bloque">Próximos talleres</h2>
+{% if proximos %}
+<div class="talleres-lista">
+  {% for t in proximos %}{% include "talleres/_tarjeta.html" %}{% endfor %}
+</div>
+{% else %}
+<div class="tarjeta"><div class="vacio"><span>📅</span><p>No hay talleres programados por ahora.{% if gestor %} ¡Programa el primero!{% else %} Te avisaremos cuando haya uno nuevo.{% endif %}</p></div></div>
+{% endif %}
+
+{% if gestor and pasados %}
+<h2 class="titulo-bloque">Realizados</h2>
+<div class="tarjeta tarjeta--tabla">
+  <table class="tabla">
+    <thead><tr><th>Taller</th><th>Fecha</th><th>Inscritos</th><th>Asistieron</th><th>Asistencia</th><th></th></tr></thead>
+    <tbody>
+    {% for t in pasados %}
+      <tr>
+        <td><b>{{ t.emoji }} {{ t.titulo }}</b>{% if t.cancelado %} <span class="chip chip--descartada">Cancelado</span>{% endif %}</td>
+        <td>{{ t.inicio|date:"j M Y" }}</td>
+        <td>{{ t.n_inscritos }}</td>
+        <td>{{ t.n_asistieron }}</td>
+        <td>{% if t.n_inscritos %}<div class="cupo cupo--mini"><div class="cupo__barra"><span style="width:{% widthratio t.n_asistieron t.n_inscritos 100 %}%"></span></div><small>{% widthratio t.n_asistieron t.n_inscritos 100 %}%</small></div>{% else %}—{% endif %}</td>
+        <td class="derecha"><a href="{% url 'talleres:detalle' t.slug %}" class="enlace">Ver</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if not gestor and historial %}
+<h2 class="titulo-bloque">Mis talleres anteriores</h2>
+<div class="tarjeta">
+  <ul class="historial-video">
+    {% for i in historial %}
+    <li>
+      <span class="historial-video__emoji">{{ i.taller.emoji }}</span>
+      <div><b>{{ i.taller.titulo }}</b><small>{{ i.taller.inicio|date:"j M Y" }}{% if i.taller.facilitador %} · con {{ i.taller.facilitador.first_name }}{% endif %}</small></div>
+      {% if i.asistio %}<a href="{% url 'talleres:constancia' i.taller.slug %}" target="_blank" class="boton boton--borde boton--chico">📄 Constancia</a>{% else %}<span></span>{% endif %}
+      {% if i.asistio %}<span class="chip chip--inscrita">✓ Asististe</span>{% elif i.taller.cancelado %}<span class="chip">Cancelado</span>{% else %}<span class="chip chip--descartada">No asististe</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

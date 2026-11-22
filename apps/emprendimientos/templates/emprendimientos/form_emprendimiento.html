@@ -1,0 +1,77 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}{% if emp %}Editar emprendimiento{% else %}Registrar emprendimiento{% endif %}{% endblock %}
+{% block encabezado %}
+{% if emp %}<h1>Editar «{{ emp.nombre }}»</h1><p><a href="{% url 'emprendimientos:detalle' emp.pk %}" class="enlace">← Volver</a></p>
+{% else %}<h1>Registra tu emprendimiento</h1><p>Así aparecerás en la vitrina de la fundación.</p>{% endif %}
+{% endblock %}
+{% block app %}
+<form method="post" enctype="multipart/form-data" class="rejilla rejilla--form" novalidate>
+  {% csrf_token %}
+  <div class="tarjeta formulario-app">
+    {% if form.non_field_errors %}<div class="alerta alerta--error">{{ form.non_field_errors }}</div>{% endif %}
+    {% if emprendedores is not None %}
+    <div class="campo">
+      <label for="id_dueno">Emprendedor(a) dueño(a) *</label>
+      <select name="dueno" id="id_dueno">
+        <option value="">Elige una persona…</option>
+        {% for e in emprendedores %}<option value="{{ e.pk }}" {% if dueno_sel == e.pk|stringformat:"s" %}selected{% endif %}>{{ e }} · {{ e.email }}</option>{% endfor %}
+      </select>
+      {% if error_dueno %}<small class="error">{{ error_dueno }}</small>{% endif %}
+    </div>
+    {% endif %}
+    <h3 class="form-seccion">1. Lo básico</h3>
+    {% include "core/_campo.html" with campo=form.nombre %}
+    <div class="campo">
+      <label for="{{ form.categoria.id_for_label }}">Categoría *</label>
+      {{ form.categoria }}
+      {% for e in form.categoria.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    </div>
+    <fieldset class="campo">
+      <legend>¿En qué etapa está? *</legend>
+      <div class="opciones">{% for r in form.etapa %}<label class="opcion">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+    </fieldset>
+    {% include "core/_campo.html" with campo=form.eslogan %}
+    {% include "core/_campo.html" with campo=form.descripcion %}
+
+    <h3 class="form-seccion">2. Imágenes</h3>
+    <div class="subir-imagenes">
+      <label class="subir subir--logo">
+        <input type="file" name="logo" accept="image/*" class="oculto" data-vista="vista-logo">
+        <span class="subir__vista" id="vista-logo">{% if emp.logo %}<img src="{{ emp.logo.url }}" alt="">{% else %}📷{% endif %}</span>
+        <b>Logo</b><small>Cuadrado, máx. 5 MB</small>
+      </label>
+      <label class="subir subir--portada">
+        <input type="file" name="portada" accept="image/*" class="oculto" data-vista="vista-portada">
+        <span class="subir__vista" id="vista-portada">{% if emp.portada %}<img src="{{ emp.portada.url }}" alt="">{% else %}🖼️{% endif %}</span>
+        <b>Foto de portada</b><small>Horizontal: tus productos o tu local</small>
+      </label>
+    </div>
+    {% for e in form.logo.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    {% for e in form.portada.errors %}<small class="error">{{ e }}</small>{% endfor %}
+
+    <h3 class="form-seccion">3. Dónde encontrarte</h3>
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.barrio %}
+      {% include "core/_campo.html" with campo=form.municipio %}
+    </div>
+    <div class="campo-doble">
+      {% include "core/_campo.html" with campo=form.whatsapp %}
+      {% include "core/_campo.html" with campo=form.instagram %}
+    </div>
+    {% include "core/_campo.html" with campo=form.facebook %}
+    {% include "core/_campo.html" with campo=form.publicado %}
+    <button type="submit" class="boton boton--naranja">{% if emp %}Guardar cambios{% else %}Registrar emprendimiento{% endif %}</button>
+  </div>
+
+  <aside class="tarjeta tarjeta--ayuda consejos">
+    <h3>💡 Consejos para destacar</h3>
+    <ul>
+      <li><b>Nombre fácil de recordar.</b> Si ya tienes uno en redes, usa el mismo.</li>
+      <li><b>Frase corta:</b> lo que te hace diferente en una línea.</li>
+      <li><b>Fotos con buena luz natural</b>, de día y sobre un fondo sencillo.</li>
+      <li><b>WhatsApp del negocio:</b> los clientes te escribirán directo desde la vitrina.</li>
+    </ul>
+    <p class="tenue">Puedes ocultar tu emprendimiento de la vitrina cuando quieras desmarcando «mostrar en la vitrina pública».</p>
+  </aside>
+</form>
+{% endblock %}

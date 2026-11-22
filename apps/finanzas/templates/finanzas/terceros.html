@@ -1,0 +1,28 @@
+{% extends "panel/base_app.html" %}
+{% load finanzas_extras %}
+{% block titulo %}Donantes y proveedores{% endblock %}
+{% block encabezado %}<h1>Donantes, aliados y proveedores</h1><p>Personas y organizaciones con las que la fundación tiene movimientos.</p>{% endblock %}
+{% block app %}
+{% include "finanzas/_menu.html" %}
+<div class="herramientas">
+  <form class="buscar" method="get" style="margin-left:0"><input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre" aria-label="Buscar"></form>
+  <a href="{% url 'finanzas:tercero_nuevo' %}" class="boton boton--naranja boton--chico">+ Nuevo</a>
+</div>
+<div class="tarjeta tarjeta--tabla">
+  <table class="tabla">
+    <thead><tr><th>Nombre</th><th>Tipo</th><th>Contacto</th><th>Movimientos</th><th class="derecha">Aportó</th><th class="derecha">Se le pagó</th></tr></thead>
+    <tbody>
+    {% for t in terceros %}
+      <tr>
+        <td><a href="{% url 'finanzas:tercero' t.pk %}" class="enlace">{{ t.nombre }}</a>{% if t.documento %}<small class="tenue"> · {{ t.documento }}</small>{% endif %}</td>
+        <td><span class="chip">{{ t.get_tipo_display }}</span></td>
+        <td>{{ t.correo|default:t.telefono|default:"—" }}</td>
+        <td>{{ t.n }}</td>
+        <td class="derecha monto--ingreso">{% if t.aportado %}{{ t.aportado|cop }}{% else %}—{% endif %}</td>
+        <td class="derecha">{% if t.pagado %}{{ t.pagado|cop }}{% else %}—{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6"><div class="vacio"><span>🤝</span><p>Aún no hay terceros registrados.</p></div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

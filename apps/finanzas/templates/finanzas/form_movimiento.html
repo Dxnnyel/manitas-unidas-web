@@ -1,0 +1,41 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}{% if m %}Editar {{ m.numero }}{% else %}Nuevo {{ tipo }}{% endif %}{% endblock %}
+{% block encabezado %}<h1>{% if m %}Editar {{ m.numero }}{% elif tipo == "ingreso" %}Registrar ingreso{% else %}Registrar egreso{% endif %}</h1><p><a href="{% if m %}{% url 'finanzas:detalle' m.pk %}{% else %}{% url 'finanzas:tablero' %}{% endif %}" class="enlace">← Volver</a></p>{% endblock %}
+{% block app %}
+<form method="post" enctype="multipart/form-data" class="rejilla rejilla--form" novalidate>
+  {% csrf_token %}
+  <div class="tarjeta formulario-app form-mov form-mov--{{ tipo }}">
+    <div class="form-mov__tipo">{% if tipo == "ingreso" %}▲ Ingreso{% else %}▼ Egreso{% endif %}</div>
+    {% if form.non_field_errors %}<div class="alerta alerta--error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="campo-doble">
+      <div class="campo"><label for="{{ form.monto.id_for_label }}">Valor (COP) *</label><div class="con-prefijo con-prefijo--grande"><span>$</span>{{ form.monto }}</div>{% for e in form.monto.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+      {% include "core/_campo.html" with campo=form.fecha %}
+    </div>
+    {% include "core/_campo.html" with campo=form.concepto %}
+    <div class="campo-doble">
+      <div class="campo"><label for="{{ form.categoria.id_for_label }}">Categoría *</label>{{ form.categoria }}{% for e in form.categoria.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+      <div class="campo"><label for="{{ form.metodo.id_for_label }}">Forma de pago *</label>{{ form.metodo }}</div>
+    </div>
+    <div class="campo-doble">
+      <div class="campo"><label for="{{ form.tercero.id_for_label }}">{{ form.tercero.label }}</label>{{ form.tercero }}</div>
+      {% include "core/_campo.html" with campo=form.tercero_nuevo %}
+    </div>
+    {% include "core/_campo.html" with campo=form.proyecto %}
+    <div class="campo"><label for="{{ form.soporte.id_for_label }}">{{ form.soporte.label|capfirst }}</label>{{ form.soporte }}<small class="ayuda">PDF o foto. Se guarda en una carpeta privada: solo dirección y contabilidad pueden verlo.</small>{% for e in form.soporte.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+    {% include "core/_campo.html" with campo=form.notas %}
+    <div class="acciones-form">
+      <button type="submit" class="boton boton--naranja">{% if m %}Guardar cambios{% else %}Registrar{% endif %}</button>
+      {% if not m %}<button type="submit" name="otro" value="1" class="boton boton--borde">Registrar y agregar otro</button>{% endif %}
+    </div>
+  </div>
+  <aside class="tarjeta tarjeta--ayuda consejos">
+    <h3>💡 Buenas prácticas</h3>
+    <ul>
+      <li>Adjunta siempre el <b>soporte</b>: factura, recibo o comprobante de transferencia.</li>
+      <li>Usa <b>«Programa o proyecto»</b> para saber en qué se invirtió cada peso (ej. el taller de diciembre).</li>
+      <li>Las donaciones <b>en especie</b> se registran con su valor estimado.</li>
+      <li>Si te equivocas, <b>anula</b> el movimiento y regístralo de nuevo: así queda trazabilidad.</li>
+    </ul>
+  </aside>
+</form>
+{% endblock %}

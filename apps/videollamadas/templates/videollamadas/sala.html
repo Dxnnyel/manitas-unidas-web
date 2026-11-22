@@ -1,0 +1,61 @@
+{% extends "panel/base_app.html" %}
+{% load static %}
+{% block titulo %}Videollamada{% endblock %}
+{% block body_class %}pagina-app pagina-sala{% endblock %}
+{% block encabezado %}<h1>{% if es_equipo %}Llamada con {{ sol.emprendedor.first_name }}{% else %}Llamada con {{ sol.atendida_por.first_name }}{% endif %}</h1><p>{{ sol.emoji }} {{ sol.get_motivo_display }}</p>{% endblock %}
+{% block app %}
+<div class="sala" id="salaVideo" data-id="{{ sol.pk }}" data-url-notas="{% url 'videollamadas:notas' sol.pk %}" data-url-salida="{% url 'videollamadas:inicio' %}">
+  <section class="sala__video">
+    {% if sol.estado == "aceptada" %}
+      {% if error %}
+      <div class="cargando cargando--error"><span>⚠️</span><p>{{ error }}</p></div>
+      {% else %}
+      <div id="marcoVideo" class="sala__marco"></div>
+      <div class="cargando" id="cargandoVideo">
+        <div class="espera__ondas espera__ondas--claro" aria-hidden="true"><span></span><span></span><span></span><b>📹</b></div>
+        <p class="cargando__texto">Conectando con la sala de video…</p>
+        <p class="cargando__error">No pudimos cargar el video aquí. <a href="{{ datos.url }}" target="_blank" rel="noopener">Ábrelo en una pestaña nueva ↗</a></p>
+        <small>Si el navegador lo pide, permite usar la cámara y el micrófono.</small>
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="cargando"><span>✅</span><p class="cargando__texto">Esta llamada ya terminó{% if sol.duracion_min %} ({{ sol.duracion_min }} min){% endif %}.</p><a href="{% url 'videollamadas:inicio' %}" class="boton boton--naranja">Volver</a></div>
+    {% endif %}
+  </section>
+
+  <aside class="sala__lado">
+    <div class="tarjeta">
+      <div class="persona">
+        {% if es_equipo %}{% with p=sol.emprendedor %}{% if p.foto %}<img src="{{ p.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--naranja">{{ p.iniciales }}</span>{% endif %}<div><b>{{ p }}</b><small>{{ p.telefono|default:p.email }}</small></div>{% endwith %}
+        {% else %}{% with p=sol.atendida_por %}{% if p.foto %}<img src="{{ p.foto.url }}" alt="" class="avatar avatar--foto">{% else %}<span class="avatar avatar--verde">{{ p.iniciales }}</span>{% endif %}<div><b>{{ p }}</b><small>{{ p.get_rol_display }} · Fundación Manitas Unidas</small></div>{% endwith %}{% endif %}
+      </div>
+      <dl class="pre__datos" style="margin-top:1rem">
+        <dt>Tema</dt><dd>{{ sol.get_motivo_display }}</dd>
+        {% if sol.descripcion %}<dt>Duda</dt><dd>{{ sol.descripcion }}</dd>{% endif %}
+        {% if emp %}<dt>Negocio</dt><dd>{% if es_equipo %}<a class="enlace" href="{% url 'emprendimientos:detalle' emp.pk %}" target="_blank">{{ emp.nombre }} ↗</a>{% else %}{{ emp.nombre }}{% endif %}</dd>{% endif %}
+      </dl>
+    </div>
+
+    {% if es_equipo %}
+    <div class="tarjeta">
+      <div class="tarjeta__cabeza"><h3>Notas privadas</h3><small class="tenue" id="estadoNotas">Solo las ve el equipo</small></div>
+      <textarea id="notas" rows="6" class="notas" placeholder="Compromisos, recomendaciones, próximos pasos…">{{ sol.notas }}</textarea>
+      {% if anteriores %}
+      <details class="anteriores"><summary>Llamadas anteriores con {{ sol.emprendedor.first_name }} ({{ anteriores|length }})</summary>
+        <ul>{% for a in anteriores %}<li><b>{{ a.creada|date:"j M" }} · {{ a.get_motivo_display }}</b> con {{ a.atendida_por.first_name }}{% if a.notas %}<p>{{ a.notas|truncatewords:30 }}</p>{% endif %}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if sol.estado == "aceptada" %}
+    <form method="post" action="{% url 'videollamadas:finalizar' sol.pk %}" id="formFinalizar">
+      {% csrf_token %}<input type="hidden" name="notas" id="notasFinal">
+      <button type="submit" class="boton boton--rojo boton--ancho">Finalizar llamada</button>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% if datos %}{{ datos|json_script:"datosSala" }}{% endif %}
+{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'videollamadas/video.js' %}" defer></script>{% endblock %}

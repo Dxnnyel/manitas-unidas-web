@@ -1,0 +1,299 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block content %}
+
+{% include "core/_nav_publico.html" %}
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="inicio">
+  <div class="hero__fondo" aria-hidden="true">
+    <span class="mancha mancha--1"></span><span class="mancha mancha--2"></span><span class="mancha mancha--3"></span>
+  </div>
+  <div class="contenedor hero__grid">
+    <div class="hero__texto">
+      <p class="etiqueta revelar"><span class="punto-vivo"></span> Inscripciones abiertas · Montería y el Caribe</p>
+      <h1 class="revelar">Tu idea merece <span class="resaltado">crecer</span><br>acompañada.</h1>
+      <p class="hero__sub revelar">Formación, mentoría y una comunidad de emprendedores que te escucha. En la Fundación Manitas Unidas encuentras un lugar seguro y claro para hacer crecer tu negocio.</p>
+      <div class="hero__acciones revelar">
+        <a href="#unete" class="boton boton--naranja">Quiero capacitarme
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#ruta" class="boton boton--borde">¿Cómo funciona?</a>
+      </div>
+      <ul class="hero__confianza revelar">
+        <li><strong>Desde {{ fmu.anio_fundacion }}</strong><span>acompañando comunidades</span></li>
+        <li><strong>Presencial + virtual</strong><span>aprende a tu ritmo</span></li>
+        <li><strong>Sin ánimo de lucro</strong><span>tu crecimiento es la meta</span></li>
+      </ul>
+    </div>
+
+    <div class="hero__visual" aria-hidden="true">
+      <div class="orbita">
+        {% for i in "123456789012" %}<span class="orbita__punto" style="--i:{{ forloop.counter0 }}"></span>{% endfor %}
+      </div>
+      <div class="hero__foto">
+        <img src="{% static 'core/img/hero.webp' %}" alt="" width="1024" height="1024" fetchpriority="high">
+      </div>
+      <div class="tarjeta-flotante tf--chat">
+        <span class="avatar avatar--verde">LM</span>
+        <div><b>Luisa · Repostería</b><p>¿Alguien sabe dónde comprar empaques al por mayor? 🧁</p></div>
+      </div>
+      <div class="tarjeta-flotante tf--video">
+        <span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="video" %}</span>
+        <div><b>Mentora disponible</b><p><span class="punto-vivo"></span> Únete a la videollamada</p></div>
+      </div>
+      <div class="tarjeta-flotante tf--taller">
+        <span class="fecha"><b>18</b>DIC</span>
+        <div><b>Taller: Precios que sí dejan ganancia</b><p>3:00 p. m. · Virtual</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CINTA ============ -->
+<div class="cinta" aria-hidden="true">
+  <div class="cinta__pista">
+    {% for _ in "12" %}
+    <span>Formación</span><i>✦</i><span>Mentoría</span><i>✦</i><span>Comunidad</span><i>✦</i><span>Finanzas</span><i>✦</i><span>Liderazgo</span><i>✦</i><span>Ferias</span><i>✦</i><span>Sostenibilidad</span><i>✦</i><span>Redes sociales</span><i>✦</i>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ============ PROGRAMAS ============ -->
+<section class="seccion" id="programas">
+  <div class="contenedor">
+    <div class="titulo-seccion revelar">
+      <p class="sobretitulo">Lo que aprendes con nosotros</p>
+      <h2>Programas pensados para <em>emprendedores reales</em></h2>
+      <p>Sin tecnicismos. Aprendes haciendo, con ejemplos de negocios como el tuyo y con alguien que te acompaña en cada paso.</p>
+    </div>
+    <div class="programas">
+      {% for p in programas %}
+      <article class="programa programa--{{ p.color }} revelar" style="--d:{{ forloop.counter0 }}">
+        <span class="programa__icono">{% include "core/_icono.html" with nombre=p.icono %}</span>
+        <h3>{{ p.titulo }}</h3>
+        <p>{{ p.texto }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRÓXIMOS TALLERES ============ -->
+{% if proximos_talleres %}
+<section class="seccion seccion--talleres-landing" id="talleres">
+  <div class="contenedor">
+    <div class="titulo-seccion revelar">
+      <p class="sobretitulo">Agenda</p>
+      <h2>Próximos <em>talleres gratuitos</em></h2>
+      <p>Reserva tu cupo y recibe tu constancia de participación.</p>
+    </div>
+    <div class="talleres-lista talleres-lista--publica revelar">
+      {% for t in proximos_talleres %}{% include "talleres/_tarjeta.html" with publico=True %}{% endfor %}
+    </div>
+    <p class="centrado revelar"><a href="{% url 'talleres:publico_lista' %}" class="boton boton--borde">Ver todos los talleres →</a></p>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ RUTA ============ -->
+<section class="seccion seccion--crema" id="ruta">
+  <div class="contenedor">
+    <div class="titulo-seccion revelar">
+      <p class="sobretitulo">Tu ruta en la fundación</p>
+      <h2>Cuatro pasos para pasar de la idea a la <em>acción</em></h2>
+    </div>
+    <ol class="ruta">
+      {% for paso in ruta %}
+      <li class="ruta__paso revelar" style="--d:{{ forloop.counter0 }}">
+        <span class="ruta__numero">{{ paso.n }}</span>
+        <h3>{{ paso.titulo }}</h3>
+        <p>{{ paso.texto }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PLATAFORMA ============ -->
+<section class="seccion seccion--oscura" id="plataforma">
+  <div class="contenedor plataforma">
+    <div class="plataforma__texto revelar">
+      <p class="sobretitulo sobretitulo--claro">Nuevo · Plataforma Manitas Unidas</p>
+      <h2>Nunca más emprendes <em>en soledad</em></h2>
+      <p>Al inscribirte tienes tu propio espacio digital, desde el celular o el computador:</p>
+      <ul class="funciones">
+        <li><span class="icono-redondo">{% include "core/_icono.html" with nombre="chat" %}</span><div><b>Chat entre emprendedores</b><p>Pregunta, comparte proveedores y haz alianzas. Tus conversaciones quedan guardadas.</p></div></li>
+        <li><span class="icono-redondo">{% include "core/_icono.html" with nombre="video" %}</span><div><b>Videollamada con la fundación</b><p>¿Tienes una duda o un problema? Pide ayuda y un mentor disponible te atiende ahí mismo.</p></div></li>
+        <li><span class="icono-redondo">{% include "core/_icono.html" with nombre="calendario" %}</span><div><b>Talleres y asistencia</b><p>Mira los próximos talleres, inscríbete y lleva el registro de lo que has aprendido.</p></div></li>
+        <li><span class="icono-redondo">{% include "core/_icono.html" with nombre="perfil" %}</span><div><b>Perfil de tu emprendimiento</b><p>Muestra tus productos y mira tu avance dentro de la fundación.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="telefono revelar" aria-hidden="true">
+      <div class="telefono__pantalla">
+        <div class="app-barra">
+          <span class="avatar avatar--naranja">CF</span>
+          <div><b>Comunidad FMU</b><small>24 emprendedores en línea</small></div>
+          <span class="app-barra__video">{% include "core/_icono.html" with nombre="video" %}</span>
+        </div>
+        <div class="app-chat">
+          <div class="msj msj--otro"><b>Carlos · Artesanías</b>Hoy vendí 12 mochilas en la feria 🙌 ¡gracias por los consejos!</div>
+          <div class="msj msj--otro"><b>Diana · Confección</b>¡Qué bien! ¿Cómo calculaste el precio?</div>
+          <div class="msj msj--yo">Con la plantilla del taller de finanzas 📊 se las comparto</div>
+          <div class="msj msj--sistema">
+            <span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="video" %}</span>
+            <div><b>Solicitud de videollamada enviada</b><small>Un mentor te atenderá en breve</small></div>
+          </div>
+          <div class="escribiendo"><span></span><span></span><span></span></div>
+        </div>
+        <div class="app-entrada"><span>Escribe un mensaje…</span><i>➤</i></div>
+      </div>
+      <div class="notificacion">
+        <span class="campana">🔔</span>
+        <div><b>Panel de la fundación</b><p>Diana solicita videollamada</p></div>
+        <span class="mini-boton">Atender</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VALORES / LUGAR SEGURO ============ -->
+<section class="seccion" id="nosotros">
+  <div class="contenedor seguro">
+    <div class="seguro__foto revelar">
+      <img src="{% static 'core/img/logo.jpg' %}" alt="Logo Fundación Manitas Unidas" width="1440" height="1440" loading="lazy">
+    </div>
+    <div class="seguro__texto revelar">
+      <p class="sobretitulo">Quiénes somos</p>
+      <h2>Un lugar <em>seguro y claro</em> para tu emprendimiento</h2>
+      <p>Somos una organización sin ánimo de lucro que forma y acompaña a emprendedores y familias para que desarrollen su potencial humano y productivo. Unimos formación empresarial, acompañamiento emocional y comunidad en un mismo proceso.</p>
+      <div class="seguro__puntos">
+        <div><span class="icono-redondo icono-redondo--naranja">{% include "core/_icono.html" with nombre="escudo" %}</span><p><b>Tus datos protegidos</b> conforme a la Ley 1581 de 2012.</p></div>
+        <div><span class="icono-redondo icono-redondo--verde">{% include "core/_icono.html" with nombre="corazon" %}</span><p><b>Acompañamiento humano</b>: aquí te escuchamos.</p></div>
+      </div>
+      <ul class="valores">
+        {% for v in valores %}<li>{{ v }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HISTORIAS ============ -->
+<section class="seccion seccion--crema" id="historias">
+  <div class="contenedor">
+    <div class="titulo-seccion revelar">
+      <p class="sobretitulo">Historias que inspiran</p>
+      <h2>Emprendedoras que hoy <em>lideran</em> sus negocios</h2>
+      <p>Mujeres formadas en nuestros talleres que fortalecieron su autoestima, formalizaron su emprendimiento y hoy inspiran a otras familias.</p>
+    </div>
+    <div class="historias">
+      <article class="historia historia--1 revelar" style="--d:0">
+        <span class="historia__emoji">🍲</span>
+        <h3>Gastronomía</h3>
+        <p>De cocinar para la familia a vender en ferias locales con precios que sí dejan ganancia.</p>
+      </article>
+      <article class="historia historia--2 revelar" style="--d:1">
+        <span class="historia__emoji">💇🏽‍♀️</span>
+        <h3>Belleza</h3>
+        <p>Un servicio a domicilio que se organizó, consiguió clientes fijos y se dio a conocer en redes.</p>
+      </article>
+      <article class="historia historia--3 revelar" style="--d:2">
+        <span class="historia__emoji">🧵</span>
+        <h3>Confección</h3>
+        <p>Un taller en casa que aprendió a costear, formalizarse y crecer junto a otras emprendedoras.</p>
+      </article>
+    </div>
+    <blockquote class="frase revelar">
+      “Con educación, propósito y acción, todo emprendedor puede transformar su vida y su comunidad.”
+      <cite>— Fundación Manitas Unidas</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ============ VITRINA (avance) ============ -->
+{% if destacados %}
+<section class="seccion" id="vitrina">
+  <div class="contenedor">
+    <div class="titulo-seccion revelar">
+      <p class="sobretitulo">Vitrina de la comunidad</p>
+      <h2>Compra local, apoya a <em>nuestros emprendedores</em></h2>
+      <p>Emprendimientos que crecen con la fundación. Escríbeles directo por WhatsApp.</p>
+    </div>
+    <div class="vitrina-rejilla">
+      {% for emp in destacados %}{% include "emprendimientos/_tarjeta_vitrina.html" %}{% endfor %}
+    </div>
+    <p class="centrado revelar"><a href="{% url 'emprendimientos:vitrina' %}" class="boton boton--borde">Ver toda la vitrina →</a></p>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ ÚNETE (FORMULARIO) ============ -->
+<section class="seccion unete" id="unete">
+  <div class="contenedor unete__grid">
+    <div class="unete__texto revelar">
+      <p class="sobretitulo sobretitulo--claro">Da el primer paso</p>
+      <h2>Inscríbete y empieza a crecer</h2>
+      <p>Déjanos tus datos y te escribimos por WhatsApp para contarte los próximos talleres. Toma menos de 2 minutos.</p>
+      <ul class="lista-check">
+        <li>Talleres prácticos y cercanos</li>
+        <li>Mentoría y videollamadas cuando lo necesites</li>
+        <li>Comunidad de emprendedores de la región</li>
+      </ul>
+    </div>
+
+    <form method="post" action="{% url 'core:inicio' %}#unete" class="formulario revelar" novalidate>
+      {% csrf_token %}
+      {% if messages %}
+        {% for m in messages %}<div class="alerta alerta--exito" role="status">🎉 {{ m }}</div>{% endfor %}
+      {% endif %}
+      {% if form.non_field_errors %}<div class="alerta alerta--error">{{ form.non_field_errors }}</div>{% endif %}
+
+      <div class="campo">
+        <label for="{{ form.nombre.id_for_label }}">Nombre completo *</label>
+        {{ form.nombre }}
+        {% for e in form.nombre.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      </div>
+      <div class="campo-doble">
+        <div class="campo">
+          <label for="{{ form.telefono.id_for_label }}">WhatsApp *</label>
+          {{ form.telefono }}
+          {% for e in form.telefono.errors %}<small class="error">{{ e }}</small>{% endfor %}
+        </div>
+        <div class="campo">
+          <label for="{{ form.correo.id_for_label }}">Correo (opcional)</label>
+          {{ form.correo }}
+          {% for e in form.correo.errors %}<small class="error">{{ e }}</small>{% endfor %}
+        </div>
+      </div>
+      <fieldset class="campo">
+        <legend>¿En qué etapa estás? *</legend>
+        <div class="opciones">
+          {% for radio in form.etapa %}
+            <label class="opcion">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        {% for e in form.etapa.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      </fieldset>
+      <div class="campo">
+        <label for="{{ form.tipo_negocio.id_for_label }}">¿De qué es tu emprendimiento?</label>
+        {{ form.tipo_negocio }}
+      </div>
+      <div class="campo">
+        <label for="{{ form.mensaje.id_for_label }}">Cuéntanos algo más</label>
+        {{ form.mensaje }}
+      </div>
+      <label class="consentimiento">
+        {{ form.acepta_datos }}
+        <span>Autorizo a la Fundación Manitas Unidas a tratar mis datos para contactarme, según su <a href="{% url 'core:privacidad' %}" target="_blank">política de tratamiento de datos</a> (Ley 1581 de 2012). *</span>
+      </label>
+      {% for e in form.acepta_datos.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      <button type="submit" class="boton boton--naranja boton--ancho">Enviar mi inscripción</button>
+    </form>
+  </div>
+</section>
+</main>
+
+{% include "core/_pie_publico.html" %}
+{% endblock %}

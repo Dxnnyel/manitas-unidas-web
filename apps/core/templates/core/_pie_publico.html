@@ -1,0 +1,29 @@
+{% load static %}<!-- ============ FOOTER ============ -->
+<footer class="pie" id="contacto">
+  <div class="contenedor pie__grid">
+    <div>
+      <a href="{% url 'core:inicio' %}" class="nav__marca nav__marca--claro">
+        <img src="{% static 'core/img/simbolo.png' %}" alt="" width="44" height="44">
+        <span><small>Fundación</small>Manitas Unidas</span>
+      </a>
+      <p class="pie__lema">Formamos y acompañamos emprendedores para transformar vidas y comunidades.</p>
+    </div>
+    <div>
+      <h4>Visítanos</h4>
+      <p>{{ fmu.direccion }}<br>{{ fmu.ciudad }}, Colombia</p>
+    </div>
+    <div>
+      <h4>Escríbenos</h4>
+      <p><a href="mailto:{{ fmu.correo }}">{{ fmu.correo }}</a></p>
+      {% if fmu.whatsapp %}<p><a href="https://wa.me/{{ fmu.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a></p>{% endif %}
+      <div class="redes">
+        {% if fmu.facebook %}<a href="{{ fmu.facebook }}" target="_blank" rel="noopener" aria-label="Facebook">f</a>{% endif %}
+        {% if fmu.instagram %}<a href="{{ fmu.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">ig</a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="contenedor pie__legal">
+    <span>© {% now "Y" %} {{ fmu.nombre }} · NIT 900352607-5 · Entidad sin ánimo de lucro</span>
+    <a href="{% url 'core:privacidad' %}">Política de datos</a>
+  </div>
+</footer>

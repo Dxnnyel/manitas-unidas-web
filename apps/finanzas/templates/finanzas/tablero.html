@@ -1,0 +1,112 @@
+{% extends "panel/base_app.html" %}
+{% load humanize static finanzas_extras %}
+{% block titulo %}Finanzas{% endblock %}
+{% block encabezado %}<h1>Finanzas</h1><p>Ingresos, egresos y donaciones de la fundación.</p>{% endblock %}
+{% block app %}
+{% include "finanzas/_menu.html" %}
+
+<section class="kpis">
+  <article class="kpi">
+    <p>Ingresos · {{ nombre_mes }}</p>
+    <b>{{ mes.ingresos|cop }}</b>
+    <small>Año: {{ anio.ingresos|cop }}</small>
+    <span class="kpi__marca kpi__marca--ingreso" aria-hidden="true"></span>
+  </article>
+  <article class="kpi">
+    <p>Egresos · {{ nombre_mes }}</p>
+    <b>{{ mes.egresos|cop }}</b>
+    <small>Año: {{ anio.egresos|cop }}</small>
+    <span class="kpi__marca kpi__marca--egreso" aria-hidden="true"></span>
+  </article>
+  <article class="kpi">
+    <p>Balance · {{ nombre_mes }}</p>
+    <b>{{ mes.balance|cop }}</b>
+    <small class="{% if anio.balance < 0 %}kpi__neg{% else %}kpi__pos{% endif %}">{% if anio.balance < 0 %}▼{% else %}▲{% endif %} Año: {{ anio.balance|cop }}</small>
+  </article>
+  <article class="kpi">
+    <p>Donaciones y patrocinios {{ anio_actual }}</p>
+    <b>{{ donaciones_anio }}</b>
+    <small>aportes recibidos</small>
+  </article>
+</section>
+
+<section class="tarjeta grafica" aria-labelledby="tituloGrafica">
+  <div class="tarjeta__cabeza">
+    <div><h3 id="tituloGrafica">Ingresos y egresos por mes</h3><small class="tenue">Últimos 12 meses, en pesos colombianos</small></div>
+    <ul class="leyenda" aria-label="Leyenda">
+      <li><span class="leyenda__marca leyenda__marca--ingreso"></span>Ingresos</li>
+      <li><span class="leyenda__marca leyenda__marca--egreso"></span>Egresos</li>
+    </ul>
+  </div>
+  <div class="grafica__area" role="img" aria-label="Gráfica de barras de ingresos y egresos de los últimos 12 meses. Los valores están en la tabla de abajo.">
+    <div class="grafica__ejes" aria-hidden="true">
+      {% for e in ejes %}<div class="grafica__linea"><span>{{ e.txt }}</span></div>{% endfor %}
+    </div>
+    <div class="grafica__columnas">
+      {% for m in serie %}
+      <div class="grafica__mes" tabindex="0">
+        <div class="grafica__barras">
+          <span class="col-graf col-graf--ingreso" style="height:{{ m.alto_ing|stringformat:".2f" }}%"></span>
+          <span class="col-graf col-graf--egreso" style="height:{{ m.alto_egr|stringformat:".2f" }}%"></span>
+        </div>
+        <span class="grafica__etiqueta">{{ m.etiqueta }}</span>
+        <div class="grafica__tooltip" role="tooltip">
+          <b>{{ m.titulo|capfirst }}</b>
+          <span><i class="leyenda__marca leyenda__marca--ingreso"></i>Ingresos <em>{{ m.ingresos|cop }}</em></span>
+          <span><i class="leyenda__marca leyenda__marca--egreso"></i>Egresos <em>{{ m.egresos|cop }}</em></span>
+          <span class="grafica__tooltip-balance">Balance <em>{{ m.balance|cop }}</em></span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <details class="tabla-datos">
+    <summary>Ver los datos en tabla</summary>
+    <table class="tabla">
+      <thead><tr><th>Mes</th><th class="derecha">Ingresos</th><th class="derecha">Egresos</th><th class="derecha">Balance</th></tr></thead>
+      <tbody>{% for m in serie %}<tr><td>{{ m.titulo|capfirst }}</td><td class="derecha">{{ m.ingresos|cop }}</td><td class="derecha">{{ m.egresos|cop }}</td><td class="derecha">{{ m.balance|cop }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</section>
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <h3>¿De dónde vienen los recursos? <small class="tenue">· {{ anio_actual }}</small></h3>
+    {% if cat_ing %}
+    <ul class="barras-h">
+      {% for c in cat_ing %}<li title="{{ c.nombre }}: {{ c.t|cop }} ({{ c.pct|floatformat:1 }}%)"><span class="barras-h__nombre">{{ c.nombre }}</span><span class="barras-h__pista"><span class="barras-h__barra barras-h__barra--ingreso" style="width:{{ c.pct|stringformat:".2f" }}%"></span></span><span class="barras-h__valor">{{ c.t|cop }} <small>{{ c.pct|floatformat:0 }}%</small></span></li>{% endfor %}
+    </ul>
+    {% else %}<div class="vacio"><span>🌱</span><p>Aún no hay ingresos este año.</p></div>{% endif %}
+  </section>
+  <section class="tarjeta">
+    <h3>¿En qué se invierten? <small class="tenue">· {{ anio_actual }}</small></h3>
+    {% if cat_egr %}
+    <ul class="barras-h">
+      {% for c in cat_egr %}<li title="{{ c.nombre }}: {{ c.t|cop }} ({{ c.pct|floatformat:1 }}%)"><span class="barras-h__nombre">{{ c.nombre }}</span><span class="barras-h__pista"><span class="barras-h__barra barras-h__barra--egreso" style="width:{{ c.pct|stringformat:".2f" }}%"></span></span><span class="barras-h__valor">{{ c.t|cop }} <small>{{ c.pct|floatformat:0 }}%</small></span></li>{% endfor %}
+    </ul>
+    {% else %}<div class="vacio"><span>🧾</span><p>Aún no hay egresos este año.</p></div>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <div class="tarjeta__cabeza"><h3>Principales donantes y aliados</h3><a href="{% url 'finanzas:terceros' %}" class="enlace">Ver todos →</a></div>
+    {% if top %}
+    <ol class="ranking">{% for x in top %}<li><a href="{% url 'finanzas:tercero' x.tercero__id %}" class="enlace-sutil">{{ x.tercero__nombre }}</a><small>{{ x.c }} aporte{{ x.c|pluralize }}</small><b>{{ x.t|cop }}</b></li>{% endfor %}</ol>
+    {% else %}<p class="tenue">Sin aportes registrados este año.</p>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h3>Reportes</h3>
+    <p class="tenue">Descarga el informe para la junta directiva, la asamblea o los aliados.</p>
+    <div class="reportes">
+      <div class="reporte"><b>Este mes</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=mes">📄 PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=mes">📗 Excel</a></div>
+      <div class="reporte"><b>Este año</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=anio">📄 PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=anio">📗 Excel</a></div>
+      <div class="reporte"><b>Todo</b><a class="boton boton--borde boton--chico" target="_blank" href="{% url 'finanzas:reporte' 'pdf' %}?periodo=todo">📄 PDF</a><a class="boton boton--borde boton--chico" href="{% url 'finanzas:reporte' 'xlsx' %}?periodo=todo">📗 Excel</a></div>
+    </div>
+  </section>
+</div>
+
+<section class="tarjeta tarjeta--tabla" style="margin-top:1.3rem">
+  <div class="tarjeta__cabeza" style="padding:.8rem 1rem 0"><h3>Últimos movimientos</h3><a href="{% url 'finanzas:movimientos' %}" class="enlace">Ver todos →</a></div>
+  {% include "finanzas/_tabla_movimientos.html" with movs=ultimos %}
+</section>
+{% endblock %}

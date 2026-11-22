@@ -1,0 +1,44 @@
+{% extends "panel/base_app.html" %}
+{% load finanzas_extras %}
+{% block titulo %}{{ m.numero }}{% endblock %}
+{% block encabezado %}<h1>{{ m.numero }}</h1><p><a href="{% url 'finanzas:movimientos' %}" class="enlace">← Movimientos</a></p>{% endblock %}
+{% block app %}
+<div class="rejilla rejilla--form">
+  <section class="tarjeta recibo recibo--{{ m.tipo }} {% if m.anulado %}recibo--anulado{% endif %}">
+    {% if m.anulado %}<div class="sello-anulado">ANULADO</div>{% endif %}
+    <p class="recibo__tipo">{% if m.es_ingreso %}▲ Ingreso{% else %}▼ Egreso{% endif %} · {{ m.get_categoria_display }}</p>
+    <b class="recibo__monto">{{ m.monto|cop }}</b>
+    <h2>{{ m.concepto }}</h2>
+    <dl class="pre__datos">
+      <dt>Fecha</dt><dd>{{ m.fecha|date:"l j \d\e F \d\e Y"|capfirst }}</dd>
+      <dt>{% if m.es_ingreso %}Donante / aliado{% else %}Proveedor{% endif %}</dt><dd>{% if m.tercero %}<a class="enlace" href="{% url 'finanzas:tercero' m.tercero.pk %}">{{ m.tercero }}</a>{% else %}—{% endif %}</dd>
+      <dt>Forma de pago</dt><dd>{{ m.get_metodo_display }}</dd>
+      {% if m.proyecto %}<dt>Proyecto</dt><dd>{{ m.proyecto }}</dd>{% endif %}
+      {% if m.notas %}<dt>Notas</dt><dd>{{ m.notas|linebreaksbr }}</dd>{% endif %}
+      <dt>Soporte</dt><dd>{% if m.soporte %}<a class="enlace" target="_blank" href="{% url 'finanzas:soporte' m.pk %}">📎 Ver soporte</a>{% else %}<span class="rojo">Sin soporte adjunto</span>{% endif %}</dd>
+      <dt>Registró</dt><dd>{{ m.registrado_por|default:"—" }} · {{ m.creado|date:"j M Y, g:i A" }}</dd>
+      {% if m.anulado %}<dt>Anulado por</dt><dd>{{ m.anulado_por }} · {{ m.anulado_en|date:"j M Y, g:i A" }}<br><i>{{ m.motivo_anulacion }}</i></dd>{% endif %}
+    </dl>
+  </section>
+  <aside class="columna">
+    {% if not m.anulado %}
+    <section class="tarjeta">
+      <h3>Acciones</h3>
+      <div class="acciones-form">
+        <a href="{% url 'finanzas:editar' m.pk %}" class="boton boton--borde boton--chico">Editar</a>
+        {% if m.es_donacion %}<a href="{% url 'finanzas:constancia' m.pk %}" target="_blank" class="boton boton--naranja boton--chico">📄 Constancia de {{ m.get_categoria_display|lower }}</a>{% endif %}
+      </div>
+    </section>
+    <section class="tarjeta">
+      <h3>Anular movimiento</h3>
+      <p class="tenue">El movimiento no se borra; queda marcado como anulado y deja de sumar en los totales.</p>
+      <form method="post" action="{% url 'finanzas:anular' m.pk %}" class="formulario-app">
+        {% csrf_token %}
+        <input type="text" name="motivo" required minlength="5" maxlength="200" placeholder="Motivo (ej. valor mal digitado)">
+        <button class="boton boton--rojo boton--chico" style="margin-top:.6rem">Anular</button>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

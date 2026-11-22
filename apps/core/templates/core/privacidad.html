@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block title %}Política de tratamiento de datos · Fundación Manitas Unidas{% endblock %}
+{% block content %}
+<main class="seccion">
+  <article class="contenedor legal">
+    <a href="{% url 'core:inicio' %}" class="volver">← Volver al inicio</a>
+    <h1>Política de tratamiento de datos personales</h1>
+    <p class="nota">Borrador base para revisión de la fundación. Debe ser validado por el representante legal antes de publicarse.</p>
+    <p><b>Responsable:</b> {{ fmu.nombre }} ({{ fmu.siglas }}), NIT 900352607-5, {{ fmu.direccion }}, {{ fmu.ciudad }}. Correo: {{ fmu.correo }}.</p>
+    <h2>¿Para qué usamos tus datos?</h2>
+    <ul>
+      <li>Contactarte sobre talleres, mentorías y actividades de la fundación.</li>
+      <li>Registrar tu participación y tu avance en los programas.</li>
+      <li>Elaborar informes estadísticos de impacto (sin identificarte personalmente).</li>
+    </ul>
+    <h2>Tus derechos (Ley 1581 de 2012)</h2>
+    <p>Puedes conocer, actualizar, rectificar y pedir la eliminación de tus datos, y revocar tu autorización en cualquier momento escribiendo a {{ fmu.correo }}.</p>
+    <h2>Seguridad</h2>
+    <p>Solo personal autorizado de la fundación accede a tu información. No vendemos ni compartimos tus datos con terceros sin tu autorización.</p>
+  </article>
+</main>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "panel/base_app.html" %}
+{% block titulo %}{{ modulo }}{% endblock %}
+{% block encabezado %}<h1>{{ modulo }}</h1>{% endblock %}
+{% block app %}
+<div class="tarjeta pronto-grande">
+  <div class="pronto-grande__dibujo" aria-hidden="true">
+    {% for i in "123456789012" %}<span class="orbita__punto" style="--i:{{ forloop.counter0 }}"></span>{% endfor %}
+    <span class="pronto-grande__emoji">🛠️</span>
+  </div>
+  <h2>Estamos construyendo esto</h2>
+  <p>«{{ modulo }}» llega en una próxima fase de la plataforma. ¡Gracias por tu paciencia!</p>
+  <a href="{% url 'panel:inicio' %}" class="boton boton--naranja">Volver al inicio</a>
+</div>
+{% endblock %}

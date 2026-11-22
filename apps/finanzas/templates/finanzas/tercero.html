@@ -1,0 +1,30 @@
+{% extends "panel/base_app.html" %}
+{% load finanzas_extras %}
+{% block titulo %}{{ t.nombre }}{% endblock %}
+{% block encabezado %}<h1>{{ t.nombre }}</h1><p><a href="{% url 'finanzas:terceros' %}" class="enlace">← Donantes y proveedores</a></p>{% endblock %}
+{% block app %}
+<div class="rejilla rejilla--form">
+  <div class="columna">
+    <section class="kpis kpis--3">
+      <article class="kpi"><p>Total aportado</p><b>{{ tot.ingresos|cop }}</b><span class="kpi__marca kpi__marca--ingreso" aria-hidden="true"></span></article>
+      <article class="kpi"><p>Total pagado</p><b>{{ tot.egresos|cop }}</b><span class="kpi__marca kpi__marca--egreso" aria-hidden="true"></span></article>
+      <article class="kpi"><p>Movimientos</p><b>{{ movs|length }}</b></article>
+    </section>
+    <div class="tarjeta tarjeta--tabla">{% include "finanzas/_tabla_movimientos.html" %}</div>
+  </div>
+  <aside class="tarjeta">
+    <h3>Datos</h3>
+    <dl class="pre__datos">
+      <dt>Tipo</dt><dd>{{ t.get_tipo_display }}</dd>
+      {% if t.documento %}<dt>NIT / CC</dt><dd>{{ t.documento }}</dd>{% endif %}
+      {% if t.correo %}<dt>Correo</dt><dd>{{ t.correo }}</dd>{% endif %}
+      {% if t.telefono %}<dt>Teléfono</dt><dd>{{ t.telefono }}</dd>{% endif %}
+      {% if t.notas %}<dt>Notas</dt><dd>{{ t.notas|linebreaksbr }}</dd>{% endif %}
+    </dl>
+    <div class="acciones-form">
+      <a href="{% url 'finanzas:tercero_editar' t.pk %}" class="boton boton--borde boton--chico">Editar</a>
+      <a href="{% url 'finanzas:crear' 'ingreso' %}?tercero={{ t.pk }}" class="boton boton--ingreso boton--chico">+ Registrar aporte</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}
