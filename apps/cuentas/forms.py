@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 from django.utils import timezone
 
 from .models import Usuario
@@ -88,3 +88,30 @@ class MiembroForm(forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError("Ya existe una cuenta con este correo. Búscala en «Usuarios y equipo» y abre la cuenta y usa «Reenviar enlace de contraseña» si no le llegó el correo.")
         return email
+
+
+class RecuperarForm(PasswordResetForm):
+    """«¿Olvidaste tu contraseña?».
+
+    Django por defecto ignora las cuentas que nunca crearon contraseña (las creadas por invitación),
+    así que a esas personas no les llegaba nada. Aquí también se incluyen, siempre que estén activas.
+    El correo sale en segundo plano para que la página responda al instante.
+    """
+
+    def get_users(self, email):
+        return Usuario.objects.filter(email__iexact=email.strip(), is_active=True)
+
+    def send_mail(self, *args, **kwargs):
+        from django.conf import settings
+        if settings.EMAIL_BACKEND.endswith(("smtp.EmailBackend", "BrevoBackend")):
+            import threading
+            threading.Thread(target=self._enviar_seguro, args=args, kwargs=kwargs, daemon=True).start()
+        else:
+            super().send_mail(*args, **kwargs)
+
+    def _enviar_seguro(self, *args, **kwargs):
+        import logging
+        try:
+            super().send_mail(*args, **kwargs)
+        except Exception:  # noqa: BLE001
+            logging.getLogger("django.request").exception("No se pudo enviar el correo de recuperación")

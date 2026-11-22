@@ -88,3 +88,15 @@ class IngresoSeguroView(LoginView):
     def form_valid(self, form):
         cache.delete(self._claves()[0])
         return super().form_valid(form)
+
+
+from django.contrib.auth.views import PasswordResetConfirmView  # noqa: E402
+
+
+class NuevaContrasenaView(PasswordResetConfirmView):
+    """Al crear una contraseña nueva desde el correo, se quita el bloqueo por intentos fallidos."""
+
+    def form_valid(self, form):
+        ip = _ip(self.request)
+        cache.delete_many([f"login:fallos:{ip}:{self.user.email.lower()}", f"login:fallos:ip:{ip}"])
+        return super().form_valid(form)

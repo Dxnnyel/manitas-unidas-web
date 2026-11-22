@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .forms import LoginForm
+from .forms import LoginForm, RecuperarForm
 
 app_name = "cuentas"
 
@@ -23,6 +23,7 @@ urlpatterns = [
 
     # Recuperar contraseña por correo
     path("contrasena/recuperar/", auth_views.PasswordResetView.as_view(
+        form_class=RecuperarForm,
         template_name="cuentas/form_simple.html",
         email_template_name="cuentas/correo_recuperar.txt",
         subject_template_name="cuentas/correo_recuperar_asunto.txt",
@@ -34,7 +35,7 @@ urlpatterns = [
         template_name="cuentas/mensaje.html",
         extra_context={"titulo": "Revisa tu correo", "texto": "Si el correo está registrado, te llegará un enlace para crear tu contraseña. Revisa también la carpeta de spam."},
     ), name="recuperar_enviado"),
-    path("contrasena/nueva/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
+    path("contrasena/nueva/<uidb64>/<token>/", views.NuevaContrasenaView.as_view(
         template_name="cuentas/form_simple.html",
         success_url=reverse_lazy("cuentas:recuperar_listo"),
         extra_context={"titulo": "Crea tu contraseña", "boton": "Guardar contraseña"},
