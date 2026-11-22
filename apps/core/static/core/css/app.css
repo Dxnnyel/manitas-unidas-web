@@ -320,7 +320,11 @@
 .chat__cabeza-texto { min-width: 0; flex: 1; }
 .chat__cabeza-texto b { display: block; }
 .chat__cabeza-texto small { color: var(--gris); font-size: .82rem; }
-.chat__volver { display: none; text-decoration: none; font-size: 1.4rem; color: var(--tinta); padding: 0 .3rem; }
+.chat__volver { display: none; text-decoration: none; color: var(--tinta); font-weight: 700; align-items: center; gap: .25rem;
+  padding: .35rem .7rem .35rem .5rem; border-radius: 999px; background: #F6F0E8; font-size: .95rem; flex-shrink: 0; position: relative; }
+.chat__volver span { font-size: .85rem; }
+.chat__volver-cont { background: var(--naranja); color: #fff; border-radius: 999px; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem;
+  display: inline-grid; place-items: center; font-size: .72rem; margin-left: .15rem; }
 .chat__conexion { display: flex; align-items: center; gap: .4rem; font-size: .75rem; color: var(--gris); }
 .chat__conexion span { width: 8px; height: 8px; border-radius: 50%; background: #E0A800; }
 .chat__conexion em { font-style: normal; }
@@ -377,7 +381,7 @@
   .chat__lista { display: none; }
   .chat--ver-lista .chat__lista { display: flex; }
   .chat--ver-lista .chat__sala { display: none; }
-  .chat__volver { display: block; }
+  .chat__volver { display: inline-flex; }
   .burbuja { max-width: 85%; }
   .chat__conexion em { display: none; }
 }
@@ -772,4 +776,23 @@
   .rtc { min-height: 0; height: 100%; }
   .rtc__sonido { top: auto; bottom: 5.2rem; }
   .rtc__nombre { bottom: 5rem; }
+}
+
+/* ---------- Celular: textos que no se cortan ---------- */
+.stat > *, .kpi > * { position: relative; z-index: 1; }          /* el círculo decorativo queda detrás del texto */
+.stat::after { z-index: 0; }
+.kpi b, .stat b, .tabla td.derecha, .tabla .dinero, .monto { white-space: nowrap; }  /* «−$768.000» nunca se parte */
+.tabla th { white-space: nowrap; }
+@media (max-width: 700px) {
+  .tarjeta--tabla .tabla { min-width: 560px; }                     /* la tabla se desliza de lado en vez de apretarse */
+  .tarjeta--tabla { -webkit-overflow-scrolling: touch; }
+  .grafica .tarjeta__cabeza { flex-direction: column; gap: .5rem; }
+}
+@media (max-width: 480px) {
+  .kpis { gap: .7rem; }
+  .kpi { padding: 1rem; }
+  .kpi b { font-size: 1.3rem; }
+  .stat b { font-size: 1.7rem; }
+  .stat p { font-size: .82rem; }
+  .pestanas { flex-wrap: wrap; }
 }

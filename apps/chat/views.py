@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.cuentas.decorators import rol_requerido
@@ -39,7 +40,8 @@ def _lista(usuario):
 def inicio(request):
     convs = conversaciones_de(request.user)
     primera = convs.first() or Conversacion.comunidad()
-    return redirect("chat:conversacion", pk=primera.pk)
+    # ?lista=1: en el celular se abre primero la lista de conversaciones (en el computador se ven las dos)
+    return redirect(f"{reverse('chat:conversacion', args=[primera.pk])}?lista=1")
 
 
 @login_required
@@ -48,12 +50,15 @@ def conversacion(request, pk):
     Participacion.objects.get_or_create(conversacion=conv, usuario=request.user)
     servicios.marcar_leido(request.user, conv.pk)
     ultimos = list(conv.mensajes.select_related("autor").order_by("-creado")[:POR_PAGINA])[::-1]
+    conversaciones = _lista(request.user)
     return render(request, "chat/chat.html", {
+        "ver_lista": bool(request.GET.get("lista")),
+        "otros_no_leidos": sum(c.no_leidos for c in conversaciones if c.pk != conv.pk),
         "conv": conv,
         "titulo": conv.titulo_para(request.user),
         "otro": conv.otro(request.user) if conv.tipo == Conversacion.Tipo.DIRECTA else None,
         "miembros": conv.participaciones.count() if conv.tipo != Conversacion.Tipo.DIRECTA else 2,
-        "conversaciones": _lista(request.user),
+        "conversaciones": conversaciones,
         "mensajes_json": [m.como_dict() for m in ultimos],
         "hay_mas": conv.mensajes.count() > POR_PAGINA,
         "puede_moderar": conv.puede_moderar(request.user),

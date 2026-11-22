@@ -480,3 +480,18 @@ h3 .ico, h2.titulo-bloque .ico { color: var(--naranja); }
 .emp-tarjeta__logo .ico { width: .95em; height: .95em; color: #fff; }
 .campana .ico { color: var(--naranja); }
 .boton--cargando { opacity: .75; cursor: progress; }
+
+/* ---------- Celular: tarjetas de taller en una columna (la fecha pasa arriba como etiqueta) ---------- */
+@media (max-width: 560px) {
+  .taller-tarjeta, .talleres-lista--publica .taller-tarjeta { grid-template-columns: 1fr; gap: .7rem; padding: 1rem; }
+  .taller-fecha { display: inline-flex; align-items: baseline; gap: .35rem; width: auto; justify-self: start; padding: .35rem .85rem; border-radius: 999px; }
+  .taller-fecha b { font-size: 1.15rem; }
+  .taller-fecha span { font-size: .72rem; }
+  .taller-fecha small { font-size: .72rem; }
+  .taller-tarjeta h3 { margin-top: .3rem; }
+  .chips { flex-wrap: wrap; }
+  .chip { max-width: 100%; white-space: normal; }
+  .cupo { flex-wrap: wrap; row-gap: .3rem; }
+  .cupo__barra { flex: 1 1 100%; max-width: none; }
+  .cupo small { white-space: normal; }
+}

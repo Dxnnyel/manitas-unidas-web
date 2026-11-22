@@ -4,7 +4,7 @@
 {% block body_class %}pagina-app pagina-chat{% endblock %}
 {% block encabezado %}<h1>Chat</h1><p>Conversa con la comunidad y el equipo de la fundación.</p>{% endblock %}
 {% block app %}
-<div class="chat" id="chat" data-conv="{{ conv.pk }}" data-tipo="{{ conv.tipo }}"
+<div class="chat{% if ver_lista %} chat--ver-lista{% endif %}" id="chat" data-conv="{{ conv.pk }}" data-tipo="{{ conv.tipo }}"
      data-url-mensajes="{% url 'chat:mensajes' conv.pk %}" data-url-enviar="{% url 'chat:enviar' conv.pk %}"
      data-url-lista="{% url 'chat:lista' %}?activa={{ conv.pk }}" data-url-personas="{% url 'chat:personas' %}"
      data-url-eliminar="{% url 'chat:eliminar' 0 %}" data-url-con="{% url 'chat:con_usuario' 0 %}"
@@ -25,7 +25,7 @@
 
   <section class="chat__sala">
     <header class="chat__cabeza">
-      <a href="{% url 'chat:inicio' %}" class="chat__volver" id="volverLista" aria-label="Volver a conversaciones">←</a>
+      <a href="{% url 'chat:inicio' %}" class="chat__volver" id="volverLista" aria-label="Ver todas mis conversaciones">←<span>Chats</span>{% if otros_no_leidos %}<b class="chat__volver-cont" id="volverCont">{{ otros_no_leidos }}</b>{% endif %}</a>
       {% if conv.tipo == "comunidad" %}<span class="avatar avatar--comunidad">{% icono "flower-2" %}</span>
       {% elif conv.tipo == "grupo" %}<span class="avatar avatar--grupo">{% icono "users" %}</span>
       {% elif otro.foto %}<img src="{{ otro.foto.url }}" alt="" class="avatar avatar--foto">

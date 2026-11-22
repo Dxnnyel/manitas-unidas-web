@@ -167,9 +167,19 @@
     item.parentElement.prepend(item);
   }
 
+  // Contador en el botón «← Chats» (celular): mensajes nuevos en otras conversaciones
+  function sumarAlVolver() {
+    const volver = document.getElementById("volverLista");
+    if (!volver) return;
+    let b = document.getElementById("volverCont");
+    if (!b) { b = document.createElement("b"); b.className = "chat__volver-cont"; b.id = "volverCont"; b.textContent = "0"; volver.appendChild(b); }
+    b.textContent = Number(b.textContent || 0) + 1;
+  }
+
   function recibir(d) {
     const m = d.mensaje;
     actualizarLista(m, d.propio || m.autor_id === yo);
+    if (m.conversacion !== convId && m.autor_id !== yo) sumarAlVolver();
     if (m.conversacion !== convId) return;
     const bajar = cercaDelFondo() || m.autor_id === yo;
     todos.push(m); agregar(m);
