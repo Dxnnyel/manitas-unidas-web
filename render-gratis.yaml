@@ -13,13 +13,16 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     # El plan gratis no tiene preDeployCommand: las migraciones corren al arrancar
-    startCommand: python manage.py migrate --noinput && python manage.py crear_director && daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    startCommand: python manage.py migrate --noinput && python manage.py crear_director && python manage.py contenido_presentacion && daphne -b 0.0.0.0 -p $PORT config.asgi:application
     healthCheckPath: /salud/
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
       - key: DEBUG
         value: "False"
+      # Contenido de ejemplo para presentar (1 = crear, 0 = borrar). Ver contenido_presentacion.py
+      - key: CONTENIDO_EJEMPLO
+        value: "1"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

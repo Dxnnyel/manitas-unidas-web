@@ -32,6 +32,22 @@ RUTA = [
     {"n": "04", "titulo": "Crece en comunidad", "texto": "Chatea con otros emprendedores, pide ayuda por videollamada y vende más."},
 ]
 
+# Servicios del Gimnasio de Salud Mental EdukArtes. Se reservan y pagan en la tienda de la fundación (Cercia).
+SERVICIOS_EDUKARTES = [
+    {"icono": "users", "titulo": "Talleres experienciales", "duracion": "4 horas", "precio": "300.000",
+     "texto": "Arte, reflexión y lúdica adaptados a tu grupo, con herramientas prácticas para la vida diaria.",
+     "ruta": "/servicios/talleres-experenciales"},
+    {"icono": "building-2", "titulo": "EdukArtes Corporativo", "duracion": "1 hora · hasta 20 personas", "precio": "200.000",
+     "texto": "Bienestar para empresas: menos estrés y burnout, equipos más conectados.",
+     "ruta": "/servicios/edukartes-corporativo-bienestar-para-empresas"},
+    {"icono": "graduation-cap", "titulo": "EdukArtes Escolar", "duracion": "1 hora", "precio": "200.000",
+     "texto": "Intervención en instituciones educativas para sanar y fortalecer la convivencia.",
+     "ruta": "/servicios/edukartes-escolar"},
+    {"icono": "heart-handshake", "titulo": "Asesoría personalizada", "duracion": "1 hora", "precio": "30.000",
+     "texto": "Acompañamiento íntimo y focalizado para desafíos personales, familiares o laborales.",
+     "ruta": "/servicios/asesorias-y-acompanamiento-personalizado"},
+]
+
 VALORES = ["Solidaridad", "Compromiso", "Inclusión", "Respeto", "Innovación", "Desarrollo humano"]
 
 
@@ -59,6 +75,7 @@ def inicio(request):
         "programas": PROGRAMAS,
         "ruta": RUTA,
         "valores": VALORES,
+        "servicios": SERVICIOS_EDUKARTES,
         "fmu": settings.FUNDACION,
         "proximos_talleres": Taller.objects.filter(publicado=True, cancelado=False, inicio__gte=timezone.now()).annotate(
             n_inscritos=Count("inscripciones", filter=Q(inscripciones__estado="inscrito"))).select_related("facilitador")[:3],

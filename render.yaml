@@ -9,7 +9,7 @@ services:
     region: virginia            # el más cercano a Colombia
     plan: 0.5c-512mb            # "Starter": siempre encendido (el plan gratis se duerme y no permite disco)
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    preDeployCommand: python manage.py migrate --noinput && python manage.py crear_director
+    preDeployCommand: python manage.py migrate --noinput && python manage.py crear_director && python manage.py contenido_presentacion
     startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
     healthCheckPath: /salud/
     disk:

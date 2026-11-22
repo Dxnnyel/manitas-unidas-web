@@ -497,3 +497,20 @@ h3 .ico, h2.titulo-bloque .ico { color: var(--naranja); }
 }
 /* Trampa anti-robots: invisible para las personas (no usar display:none, algunos robots lo detectan) */
 .campo-trampa { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---- EdukArtes: servicios con reserva ---- */
+.servicios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.servicio { display: flex; flex-direction: column; gap: .5rem; padding: 1.6rem 1.4rem; border-radius: var(--radio); background: #fff; border: 1px solid #EFE6DC; transition: transform .3s, box-shadow .3s; }
+.servicio:hover { transform: translateY(-4px); box-shadow: var(--sombra); }
+.servicio__icono { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--naranja-suave); color: var(--naranja); }
+.servicio__icono .ico { width: 24px; height: 24px; }
+.servicio h3 { font-size: 1.15rem; margin: .3rem 0 0; }
+.servicio p { margin: 0; font-size: .95rem; }
+.servicio__dato { display: flex; align-items: center; gap: .35rem; color: #7a6f66; font-size: .88rem !important; }
+.servicio__dato .ico { width: 16px; height: 16px; }
+.servicio__pie { margin-top: auto; padding-top: .8rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.servicio__precio { font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+.servicio__pie .ico { width: 14px; height: 14px; }
+.servicios__nota { margin-top: 1.4rem; font-size: .95rem; color: #6b625a; }
+@media (max-width: 1020px) { .servicios { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .servicios { grid-template-columns: 1fr; } }

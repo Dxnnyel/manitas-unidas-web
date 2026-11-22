@@ -180,8 +180,34 @@
   </div>
 </section>
 
+<!-- ============ EDUKARTES (servicios con reserva en la tienda de la fundación) ============ -->
+<section class="seccion seccion--crema" id="edukartes">
+  <div class="contenedor">
+    <div class="titulo-seccion revelar">
+      <p class="sobretitulo">Gimnasio de Salud Mental EdukArtes</p>
+      <h2>Transformamos emociones en <em>propósito</em></h2>
+      <p>Servicios para personas, colegios y empresas. Lo recaudado sostiene la formación gratuita de nuestros emprendedores.</p>
+    </div>
+    <div class="servicios">
+      {% for s in servicios %}
+      <article class="servicio revelar" style="--d:{{ forloop.counter0 }}">
+        <span class="servicio__icono">{% icono s.icono %}</span>
+        <h3>{{ s.titulo }}</h3>
+        <p>{{ s.texto }}</p>
+        <p class="servicio__dato">{% icono "clock" %} {{ s.duracion }}</p>
+        <div class="servicio__pie">
+          <span class="servicio__precio">$ {{ s.precio }}</span>
+          <a href="{{ fmu.tienda }}{{ s.ruta }}" target="_blank" rel="noopener" class="boton boton--borde boton--chico">Reservar {% icono "external-link" %}</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="centrado revelar servicios__nota">La reserva y el pago se hacen en la tienda en línea de la fundación.{% if fmu.instagram %} Síguenos en <a href="{{ fmu.instagram }}" target="_blank" rel="noopener">Instagram</a>.{% endif %}</p>
+  </div>
+</section>
+
 <!-- ============ HISTORIAS ============ -->
-<section class="seccion seccion--crema" id="historias">
+<section class="seccion" id="historias">
   <div class="contenedor">
     <div class="titulo-seccion revelar">
       <p class="sobretitulo">Historias que inspiran</p>

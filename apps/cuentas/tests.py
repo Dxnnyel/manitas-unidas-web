@@ -1,3 +1,4 @@
+from io import StringIO
 from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
@@ -127,3 +128,23 @@ class PermisosTests(TestCase):
         r = self.client.post(r.redirect_chain[-1][0], {"new_password1": "OtraClave#2026", "new_password2": "OtraClave#2026"})
         self.assertRedirects(r, reverse("cuentas:recuperar_listo"))
         self.assertTrue(self.client.login(username="pedro@fmu.org", password="OtraClave#2026"))
+
+
+class ContenidoPresentacionTests(TestCase):
+    """El contenido de ejemplo se crea una vez, nadie puede ingresar con él y se borra completo."""
+
+    def test_crear_y_borrar(self):
+        from django.core.management import call_command
+        from apps.emprendimientos.models import Emprendimiento
+        from apps.finanzas.models import Movimiento
+        from apps.talleres.models import Taller
+        call_command("contenido_presentacion", "--crear", stdout=StringIO())
+        call_command("contenido_presentacion", "--crear", stdout=StringIO())  # idempotente
+        ejemplo = Usuario.objects.filter(email__endswith="@ejemplo.fmu")
+        self.assertEqual(ejemplo.count(), 9)
+        self.assertFalse(any(u.has_usable_password() for u in ejemplo))
+        self.assertEqual(Emprendimiento.objects.count(), 6)
+        self.assertTrue(Movimiento.objects.exists())
+        call_command("contenido_presentacion", "--borrar", stdout=StringIO())
+        self.assertFalse(Usuario.objects.filter(email__endswith="@ejemplo.fmu").exists())
+        self.assertEqual(Emprendimiento.objects.count() + Taller.objects.count() + Movimiento.objects.count(), 0)

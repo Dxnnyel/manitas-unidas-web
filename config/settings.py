@@ -194,8 +194,10 @@ FUNDACION = {
     "ciudad": "Montería, Córdoba",
     "anio_fundacion": 2010,
     "facebook": os.getenv("FUNDACION_FACEBOOK", ""),
-    "instagram": os.getenv("FUNDACION_INSTAGRAM", ""),
-    "whatsapp": os.getenv("FUNDACION_WHATSAPP", ""),  # solo dígitos, ej: 573001234567
+    "instagram": os.getenv("FUNDACION_INSTAGRAM", "https://www.instagram.com/eduk_artes/"),
+    "whatsapp": os.getenv("FUNDACION_WHATSAPP", "573172791154"),  # solo dígitos
+    # Tienda y reservas de servicios EdukArtes (Cercia): la plataforma enlaza allí para pagar y reservar
+    "tienda": os.getenv("FUNDACION_TIENDA", "https://fundacion-manitas-unidas.cercia.co"),
 }
 
 # --- Seguridad en producción ---
