@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Preinscripcion
@@ -28,3 +28,39 @@ class PaginaPublicaTests(TestCase):
         })
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Preinscripcion.objects.count(), 0)
+
+
+class CorreoBrevoTests(TestCase):
+    """El correo sale por la API HTTPS de Brevo (Render gratis bloquea SMTP)."""
+
+    @override_settings(EMAIL_BACKEND="apps.core.correo.BrevoBackend", BREVO_API_KEY="llave-prueba",
+                       DEFAULT_FROM_EMAIL="Fundación Manitas Unidas <fmu@ejemplo.com>")
+    def test_envia_por_api_https(self):
+        import json
+        from unittest import mock
+        from django.core.mail import send_mail
+
+        class Resp:
+            status = 201
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        with mock.patch("apps.core.correo.urllib.request.urlopen", return_value=Resp()) as abrir:
+            n = send_mail("Crea tu contraseña", "Hola", None, ["Ana <ana@ejemplo.com>"])
+        self.assertEqual(n, 1)
+        peticion = abrir.call_args[0][0]
+        self.assertEqual(peticion.full_url, "https://api.brevo.com/v3/smtp/email")
+        self.assertEqual(peticion.get_header("Api-key"), "llave-prueba")
+        datos = json.loads(peticion.data)
+        self.assertEqual(datos["sender"], {"email": "fmu@ejemplo.com", "name": "Fundación Manitas Unidas"})
+        self.assertEqual(datos["to"], [{"email": "ana@ejemplo.com", "name": "Ana"}])
+        self.assertEqual(datos["subject"], "Crea tu contraseña")
+
+    @override_settings(EMAIL_BACKEND="apps.core.correo.BrevoBackend", BREVO_API_KEY="mala")
+    def test_error_de_brevo_no_tumba_con_fail_silently(self):
+        import io, urllib.error
+        from unittest import mock
+        from django.core.mail import send_mail
+        err = urllib.error.HTTPError("u", 401, "no", {}, io.BytesIO(b'{"message":"Key not found"}'))
+        with mock.patch("apps.core.correo.urllib.request.urlopen", side_effect=err):
+            self.assertEqual(send_mail("x", "y", None, ["a@b.co"], fail_silently=True), 0)

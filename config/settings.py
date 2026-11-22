@@ -134,7 +134,10 @@ AUTH_PASSWORD_VALIDATORS[1]["OPTIONS"] = {"min_length": 8}
 # En producción (o con varios procesos) define REDIS_URL=redis://localhost:6379/0
 REDIS_URL = os.getenv("REDIS_URL", "")
 if REDIS_URL:
-    CHANNEL_LAYERS = {"default": {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {"hosts": [REDIS_URL]}}}
+    # redis-py 8 corta las lecturas a los 5 s, lo mismo que espera Channels por mensajes: sin esto, las conexiones
+    # en vivo (chat, avisos) se caen cada vez que hay 5 s de silencio.
+    _REDIS_CANAL = {"address": REDIS_URL, "socket_timeout": 30, "socket_keepalive": True, "health_check_interval": 25}
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {"hosts": [_REDIS_CANAL]}}}
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
 else:
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
@@ -157,7 +160,12 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = True
-if EMAIL_BACKEND.endswith("smtp.EmailBackend") and not EMAIL_HOST_USER:
+EMAIL_TIMEOUT = 20  # segundos: si Gmail no responde, no se queda colgado
+# En Render gratis el SMTP está bloqueado: si hay BREVO_API_KEY, el correo sale por la API web de Brevo (HTTPS)
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "apps.core.correo.BrevoBackend"
+if EMAIL_BACKEND.endswith("smtp.EmailBackend") and not EMAIL_HOST_USER and not BREVO_API_KEY:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # sin credenciales: no rompe, solo registra
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Fundación Manitas Unidas <no-responder@manitasunidas.org>")
 

@@ -42,3 +42,25 @@ if ("IntersectionObserver" in window) {
 if (document.querySelector(".formulario .error, .formulario .alerta")) {
   document.getElementById("unete")?.scrollIntoView({ block: "start" });
 }
+
+// Evita el doble envío de formularios: el botón se desactiva mientras se procesa
+if (!window.__fmuGuardaEnvio) {
+  window.__fmuGuardaEnvio = true;
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (e.defaultPrevented || !(f instanceof HTMLFormElement) || f.dataset.sinBloqueo !== undefined) return;
+    if ((f.method || "get").toLowerCase() !== "post" || f.target === "_blank") return;  // filtros y descargas no se bloquean
+    if (f.dataset.enviando === "1") { e.preventDefault(); return; }
+    f.dataset.enviando = "1";
+    const b = e.submitter || f.querySelector('button[type="submit"], button:not([type])');
+    if (b) {
+      b.dataset.textoOriginal = b.innerHTML;
+      setTimeout(() => { b.disabled = true; b.classList.add("boton--cargando"); b.textContent = "Enviando…"; }, 0);
+    }
+    // Si el usuario vuelve atrás (caché del navegador), el formulario queda usable otra vez
+    window.addEventListener("pageshow", () => {
+      f.dataset.enviando = "";
+      if (b && b.dataset.textoOriginal) { b.disabled = false; b.classList.remove("boton--cargando"); b.innerHTML = b.dataset.textoOriginal; }
+    }, { once: true });
+  });
+}

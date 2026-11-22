@@ -1,3 +1,7 @@
+import logging
+import threading
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
@@ -97,7 +101,18 @@ def _enviar_enlace_contrasena(request, usuario):
     }
     asunto = render_to_string("cuentas/correo_recuperar_asunto.txt", contexto).strip()
     cuerpo = render_to_string("cuentas/correo_recuperar.txt", contexto)
-    send_mail(asunto, cuerpo, None, [usuario.email])
+    if settings.EMAIL_BACKEND.endswith(("smtp.EmailBackend", "BrevoBackend")):
+        # Gmail tarda unos segundos: se envía en segundo plano para que la página responda al instante
+        threading.Thread(target=_enviar_seguro, args=(asunto, cuerpo, usuario.email), daemon=True).start()
+    else:
+        send_mail(asunto, cuerpo, None, [usuario.email])
+
+
+def _enviar_seguro(asunto, cuerpo, destino):
+    try:
+        send_mail(asunto, cuerpo, None, [destino])
+    except Exception:  # noqa: BLE001 – se registra y se avisa a ADMINS por el log
+        logging.getLogger("django.request").exception("No se pudo enviar el correo a %s", destino)
 
 
 @rol_requerido(R.DIRECTOR)

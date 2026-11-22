@@ -86,5 +86,5 @@ class MiembroForm(forms.ModelForm):
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise forms.ValidationError("Ya existe una cuenta con este correo.")
+            raise forms.ValidationError("Ya existe una cuenta con este correo. Búscala en «Usuarios y equipo» y abre la cuenta y usa «Reenviar enlace de contraseña» si no le llegó el correo.")
         return email
