@@ -56,7 +56,7 @@ services:
       - key: ADMINS
         sync: false
       - key: VIDEO_PROVEEDOR
-        value: jitsi
+        value: propio  # videollamada dentro de la plataforma (WebRTC)
       - key: DAILY_API_KEY
         sync: false
 

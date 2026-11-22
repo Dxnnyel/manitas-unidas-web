@@ -51,7 +51,7 @@ services:
       - key: DEFAULT_FROM_EMAIL
         sync: false
       - key: VIDEO_PROVEEDOR
-        value: jitsi
+        value: propio  # videollamada dentro de la plataforma (WebRTC)
 
   - type: keyvalue
     name: fmu-tiempo-real
