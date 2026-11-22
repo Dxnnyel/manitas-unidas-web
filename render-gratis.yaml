@@ -1,0 +1,64 @@
+# Blueprint GRATIS de Render – Fundación Manitas Unidas (para pruebas y demostraciones)
+# En Render: New → Blueprint → este repositorio → Blueprint Path: render-gratis.yaml
+# Limitaciones del plan gratis:
+#   - La web se "duerme" tras 15 min sin visitas; la primera visita tarda ~1 minuto en despertar.
+#   - Sin disco: las fotos y soportes que se suban se BORRAN en cada reinicio o despliegue.
+#   - La base de datos gratis vence a los 30 días (Render avisa antes). Para producción usar render.yaml.
+
+services:
+  - type: web
+    name: fmu-plataforma
+    runtime: python
+    region: virginia
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # El plan gratis no tiene preDeployCommand: las migraciones corren al arrancar
+    startCommand: python manage.py migrate --noinput && python manage.py crear_director && daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    healthCheckPath: /salud/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fmu-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: fmu-tiempo-real
+          property: connectionString
+      - key: SERVIR_MEDIA
+        value: "True"
+      - key: DIRECTOR_EMAIL
+        sync: false
+      - key: DIRECTOR_PASSWORD
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: VIDEO_PROVEEDOR
+        value: jitsi
+
+  - type: keyvalue
+    name: fmu-tiempo-real
+    region: virginia
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: fmu-db
+    region: virginia
+    plan: free
+    databaseName: manitas_unidas
+    user: fmu
